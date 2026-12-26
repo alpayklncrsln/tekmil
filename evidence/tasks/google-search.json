@@ -1,0 +1,1 @@
+[{"goto":"https://www.google.com/?hl=tr"},{"type":{"field":"Ara","text":"Model Context Protocol nedir"}},{"click":{"button":"Google'da Ara","nth":1}},{"wait":{"url":"/search"}},{"read":{"name":"sonuclar","selector":"h3"}}]

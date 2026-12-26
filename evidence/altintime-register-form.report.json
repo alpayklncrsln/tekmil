@@ -1,0 +1,29 @@
+{
+  "startedAt": "2026-12-26T19:36:01.191Z",
+  "durationMs": 5454,
+  "steps": [
+    {
+      "goto": "https://altintime.com/"
+    },
+    {
+      "click": {
+        "link": "Ücretsiz başla"
+      }
+    },
+    {
+      "wait": {
+        "element": {
+          "field": "E-posta"
+        },
+        "timeoutMs": 4000
+      }
+    }
+  ],
+  "report": {
+    "status": "done",
+    "progress": "3/3",
+    "url": "https://altintime.com/auth/register",
+    "title": "AltınTime: Ücretsiz altın günü takip uygulaması",
+    "view": "[button: unnamed]\n[link: AltınTime]\n# Kayıt Ol\nÜcretsiz hesap oluşturun\nAd Soyad\n[field: Ad Soyad]\nE-posta\n[field: E-posta]\nŞifre\n[field: Şifre]\nŞifre en az 8 karakter olmalıdır\nŞifre Tekrar\n[field: Şifre Tekrar]\nKayıt olarak [link: Kullanım Koşulları] 'nı kabul etmiş ve [link: Gizlilik Politikası] 'nı okumuş olursunuz.\n[button: Kayıt Ol]\nHesabınız var mı? [link: Giriş Yap]\n[link: Üye olmadan hızlı kura çek]"
+  }
+}

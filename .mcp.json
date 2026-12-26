@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tekmil": {
+      "command": "node",
+      "args": ["dist/src/main.js"]
+    }
+  }
+}

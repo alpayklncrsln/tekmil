@@ -1,0 +1,26 @@
+{
+  "startedAt": "2026-12-26T19:33:13.539Z",
+  "durationMs": 10246,
+  "steps": [
+    {
+      "goto": "https://pathvey.com/"
+    },
+    {
+      "click": {
+        "button": "Devam et"
+      }
+    },
+    {
+      "wait": {
+        "text": "Kırık Saat"
+      }
+    }
+  ],
+  "report": {
+    "status": "done",
+    "progress": "3/3",
+    "url": "https://pathvey.com/",
+    "title": "Pathvey: seçimli, kitap gibi interaktif hikayeler",
+    "view": "[link: Pathvey (disabled)]\n[element: Ana Sayfa] [element: Keşfet] [element: Listem] [element: Ayarlar]\n[button: 20 elmas]\nSEÇİMLİ HİKAYELER · KİTAP GİBİ\n# Hikayeyi sen yönlendirirsin.\nHer sayfada bir seçim yaparsın, hikaye ona göre ilerler. Kaldığın yer kendiliğinden kaydedilir; hesap gerekmez.\n[button: Ayrıntılar: Aramızdaki Mesafe]\nBURADAN BAŞLA\nAramızdaki Mesafe\nİki sezonluk bir dönüş hikayesi\n2 sezon\n[button: Okumaya başla] [button: Ayrıntılar]\n# Diğer hikayeler\n[button: Tümü]\n[button: Ocaktaki Ateş, Bir lokantayı kurtarmak bazen kendini yeniden bulmaktır., 1 sezon] [button: Üçgen, Üç arkadaş, bir grup sohbeti ve gittikçe sessizleşen bir şehir., 5 sezon] [button: Kırık Saat, Beyoğlu, 1958. Bir saatçi öldü, saati 23.47'de durdu. Şafağa altı s…] [button: Ulu Mühür, Bastığın her emir gerçek olur, her basış ağzından bir sözcük alır. K…]"
+  }
+}

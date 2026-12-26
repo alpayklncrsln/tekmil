@@ -1,0 +1,43 @@
+{
+  "browser": {
+    "name": "default",
+    "executablePath": "",
+    "headless": true,
+    "windowWidth": 1280,
+    "windowHeight": 900,
+    "extraArguments": []
+  },
+  "network": {
+    "blockedResources": [],
+    "blockedUrls": []
+  },
+  "timing": {
+    "navigationTimeoutMs": 15000,
+    "elementTimeoutMs": 5000,
+    "waitTimeoutMs": 10000,
+    "pollIntervalMs": 100,
+    "settleMs": 100,
+    "viewStableMs": 300,
+    "viewTimeoutMs": 3000
+  },
+  "behavior": {
+    "nameMatching": "exact",
+    "confirmDialogs": "dismiss"
+  },
+  "report": {
+    "view": "onFailure",
+    "viewMaxLength": 6000,
+    "maxChangedLines": 6
+  },
+  "timeline": {
+    "enabled": true,
+    "language": "tr",
+    "frameIntervalMs": 300,
+    "frameQuality": 60
+  },
+  "control": {
+    "watchedStepDelayMs": 1500,
+    "viewerTimeoutMs": 15000,
+    "responseTimeoutMs": 600000
+  }
+}

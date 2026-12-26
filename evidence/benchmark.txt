@@ -1,0 +1,15 @@
+┌─────────┬────────────────────┬────────────────┬────────────┬──────────────┬──────┬───────────┐
+│ (index) │ task               │ method         │ calls      │ ~tokens      │ ms   │ succeeded │
+├─────────┼────────────────────┼────────────────┼────────────┼──────────────┼──────┼───────────┤
+│ 0       │ 'Fill a form'      │ 'step by step' │ '7'        │ '1053'       │ 4369 │ '1/1'     │
+│ 1       │ 'Fill a form'      │ 'look first'   │ '2 (-71%)' │ '260 (-75%)' │ 1070 │ '1/1'     │
+│ 2       │ 'Fill a form'      │ 'single task'  │ '1 (-86%)' │ '134 (-87%)' │ 743  │ '20/20'   │
+│ 3       │ 'Search and read'  │ 'step by step' │ '4'        │ '541'        │ 4333 │ '1/1'     │
+│ 4       │ 'Search and read'  │ 'look first'   │ '2 (-50%)' │ '247 (-54%)' │ 762  │ '1/1'     │
+│ 5       │ 'Search and read'  │ 'single task'  │ '1 (-75%)' │ '154 (-72%)' │ 457  │ '20/20'   │
+│ 6       │ 'Multi-page order' │ 'step by step' │ '6'        │ '743'        │ 4573 │ '1/1'     │
+│ 7       │ 'Multi-page order' │ 'look first'   │ '2 (-67%)' │ '285 (-62%)' │ 1177 │ '1/1'     │
+│ 8       │ 'Multi-page order' │ 'single task'  │ '1 (-83%)' │ '111 (-85%)' │ 862  │ '20/20'   │
+└─────────┴────────────────────┴────────────────┴────────────┴──────────────┴──────┴───────────┘
+Tokens are estimated as characters / 4. All methods run on Tekmil itself; "step by step" returns the page view after every action.
+exit 0

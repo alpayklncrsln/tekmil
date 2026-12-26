@@ -44,6 +44,7 @@ export class TimelineController {
     const page = renderTimelinePage({
       language,
       frameIntervalMs,
+      responseTimeoutMs: this.settings.control.responseTimeoutMs,
       resultKey: TIMELINE_RESULT_KEY,
       tools: TIMELINE_TOOL_NAMES,
       protocolVersion: PROTOCOL_VERSION,

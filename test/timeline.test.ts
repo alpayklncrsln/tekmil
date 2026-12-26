@@ -106,13 +106,15 @@ test("blocks a chosen step and pauses from the timeline", async () => {
   assert.match(history, /done done blocked blocked$/);
 });
 
-test("stops from the timeline", async () => {
+test("a stopped run can be ended from the timeline", async () => {
   const history = await watchTimeline([
     { goto: `${site.url}/form` },
     { wait: { text: "asla gelmez", timeoutMs: 20_000 } },
     { click: { button: "Gönder" } },
   ], `
     await until(() => find("li.active:nth-child(2)"));
+    find("#pause").click();
+    await until(() => view().body.className === "paused" && !find("#stop").hidden);
     find("#stop").click();
   `);
   assert.match(history, /failed done failed skipped$/);

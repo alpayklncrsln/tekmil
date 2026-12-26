@@ -88,20 +88,40 @@ test("skips blocked steps, even the one in progress", async () => {
   assert.deepEqual([status, progress, user], ["done", "2/4", { blockedSteps: [2, 4] }]);
 });
 
-test("the user can step in, and the run waits until they continue", async () => {
+test("hands the page back to the agent after the user steps in and continues", async () => {
   const { control, report, reach } = start([{ goto: `${site.url}/remote` }, NEVER, { click: { button: "Say" } }, readClicks]);
   await reach(1);
-  control.noteIntervention();
+  control.noteIntervention(true);
   assert.equal(control.progress.phase, "paused");
   await session.remote.apply({ click: CENTER });
   await session.remote.apply({ text: "ığü" });
   await session.remote.apply({ key: "Backspace" });
   await session.remote.apply({ key: "Enter" });
-  control.apply({ action: "block", step: 1 });
   control.apply({ action: "resume" });
-  const { data, user } = await report;
-  assert.equal(data!.clicks, "tık 1 ığ");
-  assert.deepEqual(user, { blockedSteps: [2], operatedBrowser: true });
+  const { status, progress, reason, user, view } = await report;
+  assert.deepEqual([status, progress, user], ["handover", "1/4", { operatedBrowser: true }]);
+  assert.equal(reason, "Step 2: The user changed the page and handed control back");
+  assert.match(view!, /Alan = "ığ"/);
+  assert.deepEqual(control.progress.states, ["done", "waiting", "waiting", "waiting"]);
+});
+
+test("scrolling pauses the run without changing its plan", async () => {
+  const { control, report, reach } = start([{ goto: `${site.url}/remote` }, { click: { button: "Beklet" } }, { click: { button: "Geciken" } }, readClicks]);
+  await reach(2);
+  control.noteIntervention(false);
+  assert.equal(control.progress.phase, "paused");
+  await sleep(1_200);
+  control.apply({ action: "resume" });
+  assert.equal((await report).status, "done");
+});
+
+test("a step that fails because of what the user did during a question is handed over", async () => {
+  const { control, report, reach } = start([{ goto: `${site.url}/remote` }, { ask: { question: "Hazır mı?" } }, { click: { button: "Olmayan düğme" } }]);
+  await reach(1);
+  control.noteIntervention(true);
+  control.apply({ action: "answer", text: "" });
+  const { status, progress } = await report;
+  assert.deepEqual([status, progress], ["handover", "2/3"]);
 });
 
 test("scrolls and captures the live page", async () => {

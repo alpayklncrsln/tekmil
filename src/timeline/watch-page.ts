@@ -1,4 +1,5 @@
 import type { BrowserOptions } from "../browser/browser-choice.js";
+import { THEME } from "./theme.js";
 import type { Language } from "./step-label.js";
 
 const TEXT = {
@@ -7,14 +8,14 @@ const TEXT = {
 };
 
 const STYLES = `
-  :root { color-scheme: light dark; }
-  html, body { height: 100%; margin: 0; }
-  body { display: flex; flex-direction: column; background: light-dark(#f4f5f6, #101214); color: light-dark(#1f2328, #e8eaed); font: 15px/1.5 system-ui, sans-serif; }
+  html, body { height: 100%; }
+  body { display: flex; flex-direction: column; background: var(--page); }
   iframe { flex: 1; width: 100%; border: 0; }
-  header { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 8px 12px 0; font-size: 13px; }
-  select { padding: 4px 8px; border: 1px solid light-dark(#d5dadf, #3c444c); border-radius: 8px; background: light-dark(#ffffff, #171a1d); color: inherit; font: inherit; }
-  p { margin: auto; padding: 24px; max-width: 36ch; text-align: center; }
-  [hidden] { display: none; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 10px 12px 6px; font-size: 13px; }
+  h1 { margin: 0 auto 0 0; font-size: 16px; }
+  label, #note { color: var(--muted); }
+  select { max-width: 100%; padding: 4px 8px; }
+  p { margin: auto; padding: 24px; max-width: 40ch; color: var(--muted); font-size: 15px; text-align: center; }
 `;
 
 type WatchText = (typeof TEXT)[Language];
@@ -116,6 +117,6 @@ function runWatchPage(text: WatchText): void {
 }
 
 export function renderWatchPage(language: Language): string {
-  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><title>Tekmil</title><style>${STYLES}</style></head>`
-    + `<body><header><span id="note" role="status"></span><label for="browsers">${TEXT[language].browser}</label><select id="browsers"></select></header><p></p><iframe title="Tekmil" hidden></iframe><script>(${runWatchPage})(${JSON.stringify(TEXT[language])})</script></body></html>`;
+  return `<!doctype html><html lang="${language}"><head><meta charset="utf-8"><title>Tekmil</title><meta name="viewport" content="width=device-width"><style>${THEME}${STYLES}</style></head>`
+    + `<body><header><h1>Tekmil</h1><span id="note" role="status"></span><label for="browsers">${TEXT[language].browser}</label><select id="browsers"></select></header><p></p><iframe title="Tekmil" hidden></iframe><script>(${runWatchPage})(${JSON.stringify(TEXT[language])})</script></body></html>`;
 }

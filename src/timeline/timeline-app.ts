@@ -12,6 +12,7 @@ export type TimelineResult = { progress: RunProgress; reason?: string; usage: { 
 export type TimelineOptions = {
   language: Language;
   frameIntervalMs: number;
+  responseTimeoutMs: number;
   resultKey: string;
   tools: { progress: string; control: string; frame: string; input: string };
   protocolVersion: string;
@@ -20,7 +21,7 @@ export type TimelineOptions = {
 
 type HostContext = { theme?: string; displayMode?: string; availableDisplayModes?: string[] };
 type Message = { id?: number | string; method?: string; params?: any; result?: any; error?: any };
-type Status = "preparing" | "running" | "paused" | "asking" | "done" | "failed" | "cancelled";
+type Status = "preparing" | "running" | "paused" | "asking" | "done" | "failed" | "handover" | "cancelled";
 type EntryState = RunProgress["states"][number] | "skipped";
 type Entry = { root: HTMLElement; label: HTMLElement; reason: HTMLElement; time: HTMLElement; block: HTMLElement };
 
@@ -30,20 +31,26 @@ export function runTimelineApp(describe: typeof describeStep, options: TimelineO
   const LIVE_STATUSES: Status[] = ["running", "paused", "asking"];
   const TEXT = {
     tr: {
-      preparing: "İş listesi hazırlanıyor", running: "Çalışıyor", paused: "Duraklatıldı", asking: "Seni bekliyor", done: "Tamamlandı", failed: "Durdu", cancelled: "İptal edildi",
-      steps: "adım", seconds: "sn", blocked: "Engellendi", block: "Engelle", allow: "Geri al", pause: "Duraklat", resume: "Devam et", stop: "Durdur", speed: "Hız",
-      tokens: "Token farkı", tekmil: "Tekmil", stepByStep: "Yapay zekâ adım adım yapsaydı", less: "daha az", more: "daha fazla", noSaving: "Fark yok", noBaseline: "Henüz tamamlanan adım yok", runs: "çalıştırmanın toplamı", total: "Bu oturumda toplam", saved: "token tasarruf", lost: "token fazla harcandı",
-      estimate: "Tahmini: 4 karakter 1 token sayılır. Hesap bilgisayarında yapılır, ek token harcamaz.",
-      answer: "Cevabın", noFrame: "Açık bir tarayıcı yok", back: "Önceki sayfa", close: "Tarayıcıyı gizle", screen: "Canlı tarayıcı", openBrowser: "Tarayıcıyı göster",
-      hint: "Tıkla, kaydır veya yaz. Müdahale edince iş duraklar.",
+      preparing: "İş listesi hazırlanıyor", running: "Çalışıyor", paused: "Durduruldu", asking: "Seni bekliyor", done: "Tamamlandı", failed: "Tamamlanmadı", handover: "Yapay zekâya devredildi", cancelled: "İptal edildi",
+      steps: "adım", seconds: "sn", blocked: "Engellendi", block: "Engelle", allow: "Geri al", pause: "Durdur", resume: "Devam et", stop: "İşi bitir", speed: "Hız",
+      tokens: "Token farkı", tekmil: "Tekmil", stepByStep: "Tekmil'siz", less: "daha az", more: "daha fazla", noSaving: "Fark yok", noBaseline: "Henüz tamamlanan adım yok", runs: "çalıştırmanın toplamı", total: "Bu oturumda toplam", saved: "token tasarruf", lost: "token fazla harcandı",
+      estimate: "Yapay zekânın aynı işi adım adım yapmasına göre tahmindir; 4 karakter 1 token sayılır. Hesap bilgisayarında yapılır, ek token harcamaz.",
+      pausedHint: (minutes: number) => `${minutes} dakika içinde devam etmezsen iş biter.`,
+      willHandOver: "Devam edince kalan iş sayfanın yeni haline göre planlanır.", handedOver: "Kalan iş sayfanın yeni haline göre planlanacak.",
+      stoppedByUser: "İşi sen bitirdin", notFound: "Sayfada bulunamadı", ambiguous: "Birden fazla eşleşme var", disabled: "Şu an kullanılamıyor", covered: "Üstünü başka bir öğe kapatıyor", neverAppeared: "Beklenen içerik görünmedi", noResponse: "Zamanında yanıt gelmedi", browserClosed: "Tarayıcı kapandı",
+      answer: "Cevabın", noFrame: "Açık bir tarayıcı yok", back: "Önceki sayfa", close: "Tarayıcıyı gizle", screen: "Canlı tarayıcı", info: "Bilgi", openBrowser: "Tarayıcıyı göster",
+      hint: "Tıkla, kaydır veya yaz. Müdahale edince iş durur.",
     },
     en: {
-      preparing: "Preparing the steps", running: "Running", paused: "Paused", asking: "Waiting for you", done: "Done", failed: "Stopped", cancelled: "Cancelled",
-      steps: "steps", seconds: "s", blocked: "Blocked", block: "Block", allow: "Undo", pause: "Pause", resume: "Continue", stop: "Stop", speed: "Speed",
-      tokens: "Token difference", tekmil: "Tekmil", stepByStep: "If the AI had gone step by step", less: "less", more: "more", noSaving: "No difference", noBaseline: "No step completed yet", runs: "runs in total", total: "Total this session", saved: "tokens saved", lost: "extra tokens spent",
-      estimate: "Estimated at 4 characters per token. Calculated on your computer, at no token cost.",
-      answer: "Your answer", noFrame: "No browser is open", back: "Previous page", close: "Hide the browser", screen: "Live browser", openBrowser: "Show the browser",
-      hint: "Click, scroll or type. The run pauses when you step in.",
+      preparing: "Preparing the steps", running: "Running", paused: "Stopped", asking: "Waiting for you", done: "Done", failed: "Not completed", handover: "Handed back to the AI", cancelled: "Cancelled",
+      steps: "steps", seconds: "s", blocked: "Blocked", block: "Block", allow: "Undo", pause: "Stop", resume: "Continue", stop: "End the run", speed: "Speed",
+      tokens: "Token difference", tekmil: "Tekmil", stepByStep: "Without Tekmil", less: "less", more: "more", noSaving: "No difference", noBaseline: "No step completed yet", runs: "runs in total", total: "Total this session", saved: "tokens saved", lost: "extra tokens spent",
+      estimate: "Estimated against the AI doing the same work step by step, at 4 characters per token. Calculated on your computer, at no token cost.",
+      pausedHint: (minutes: number) => `The run ends if you do not continue within ${minutes} minutes.`,
+      willHandOver: "When you continue, the rest is planned from the page as it is now.", handedOver: "The rest will be planned from the page as it is now.",
+      stoppedByUser: "You ended the run", notFound: "Not found on the page", ambiguous: "More than one match", disabled: "Not available right now", covered: "Covered by another element", neverAppeared: "The expected content did not appear", noResponse: "No response in time", browserClosed: "The browser was closed",
+      answer: "Your answer", noFrame: "No browser is open", back: "Previous page", close: "Hide the browser", screen: "Live browser", info: "Info", openBrowser: "Show the browser",
+      hint: "Click, scroll or type. The run stops when you step in.",
     },
   }[options.language];
 
@@ -120,8 +127,22 @@ export function runTimelineApp(describe: typeof describeStep, options: TimelineO
     if (element.textContent !== text) element.textContent = text;
   }
 
+  function describeReason(text: string): string {
+    const known: [RegExp, string][] = [
+      [/Stopped by the user$/, TEXT.stoppedByUser],
+      [/ not found$/, TEXT.notFound],
+      [/matches more than one element/, TEXT.ambiguous],
+      [/ is disabled or read-only$/, TEXT.disabled],
+      [/ is covered by another element$/, TEXT.covered],
+      [/this did not appear/, TEXT.neverAppeared],
+      [/did not respond within/, TEXT.noResponse],
+      [/Browser connection is closed$/, TEXT.browserClosed],
+    ];
+    return known.find(([pattern]) => pattern.test(text))?.[1] ?? text.replace(/^Step \d+: /, "");
+  }
+
   function describeOutcome(state: EntryState): string {
-    if (state === "failed") return reason ?? "";
+    if (state === "failed") return describeReason(reason ?? "");
     return state === "blocked" ? TEXT.blocked : "";
   }
 
@@ -140,7 +161,7 @@ export function runTimelineApp(describe: typeof describeStep, options: TimelineO
       if (entry.root.className !== state) entry.root.className = state;
       setText(entry.label, describe(steps[index], options.language));
       setText(entry.reason, describeOutcome(state));
-      setText(entry.time, duration === undefined ? "" : formatDuration(duration));
+      setText(entry.time, duration === undefined || duration < 50 ? "" : formatDuration(duration));
       setText(entry.block, state === "blocked" ? TEXT.allow : TEXT.block);
       entry.block.hidden = !canToggleBlock(index, state);
     });
@@ -153,12 +174,22 @@ export function runTimelineApp(describe: typeof describeStep, options: TimelineO
     setText(summary, [TEXT[status], ...details].join(" · "));
   }
 
+  function describeSituation(): string {
+    if (status === "handover") return TEXT.handedOver;
+    if (status !== "paused") return "";
+    const timeLimit = TEXT.pausedHint(Math.max(1, Math.round(options.responseTimeoutMs / 60_000)));
+    return progress.willHandOver ? TEXT.willHandOver : timeLimit;
+  }
+
   function renderControls(): void {
     const isAsking = status === "asking" && Boolean(progress.question);
-    byId("controls").hidden = !isLive();
+    byId("actions").hidden = !isLive();
+    setText(byId("status-hint"), describeSituation());
+    byId("status-hint").hidden = describeSituation() === "";
     byId("pause").hidden = status !== "running";
     byId("resume").hidden = status === "running";
-    byId("speed").hidden = !isLive();
+    byId("stop").hidden = status === "running";
+    byId("speed").hidden = status !== "running";
     speedButtons.forEach((button, speed) => button.setAttribute("aria-pressed", String(speed === progress.speed)));
     byId("question").hidden = !isAsking;
     setText(byId("question-text"), progress.question?.text ?? "");
@@ -166,10 +197,7 @@ export function runTimelineApp(describe: typeof describeStep, options: TimelineO
     byId("browser").hidden = !isBrowserOpen;
   }
 
-  function renderBar(id: string, tokens: number, largest: number): void {
-    setText(byId(`${id}-tokens`), `~${tokens.toLocaleString(options.language)}`);
-    byId(`${id}-bar`).style.width = `${(tokens / Math.max(largest, 1)) * 100}%`;
-  }
+  const formatTokens = (tokens: number) => `~${tokens.toLocaleString(options.language)}`;
 
   function describeSaving({ tekmil, stepByStep }: TokenUsage): string {
     if (stepByStep === 0) return TEXT.noBaseline;
@@ -182,14 +210,16 @@ export function runTimelineApp(describe: typeof describeStep, options: TimelineO
     byId("usage").hidden = !usage;
     if (!usage) return;
     const { job, total } = usage;
-    const largest = Math.max(job.tekmil, job.stepByStep);
-    renderBar("tekmil", job.tekmil, largest);
-    renderBar("step-by-step", job.stepByStep, largest);
+    const { tekmil, stepByStep } = job;
+    const isLoss = stepByStep > 0 && tekmil > stepByStep;
+    setText(byId("tekmil-tokens"), formatTokens(tekmil));
+    setText(byId("step-by-step-tokens"), formatTokens(stepByStep));
+    byId("tekmil-bar").style.width = `${stepByStep === 0 ? 100 : (Math.min(tekmil, stepByStep) / Math.max(tekmil, stepByStep)) * 100}%`;
     setText(byId("saving"), describeSaving(job));
-    setText(byId("tekmil-label"), job.runs > 1 ? `${TEXT.tekmil} (${job.runs} ${TEXT.runs})` : TEXT.tekmil);
-    byId("usage").classList.toggle("loss", job.tekmil > job.stepByStep);
+    byId("usage").classList.toggle("loss", isLoss);
     const saved = total.stepByStep - total.tekmil;
-    setText(byId("total-saving"), `${TEXT.total}: ~${Math.abs(saved).toLocaleString(options.language)} ${saved < 0 ? TEXT.lost : TEXT.saved}`);
+    const session = `${TEXT.total}: ${formatTokens(Math.abs(saved))} ${saved < 0 ? TEXT.lost : TEXT.saved}.`;
+    setText(byId("usage-details"), [...(job.runs > 1 ? [`${job.runs} ${TEXT.runs}.`] : []), session, TEXT.estimate].join(" "));
   }
 
   function render(): void {
@@ -310,7 +340,7 @@ export function runTimelineApp(describe: typeof describeStep, options: TimelineO
     });
     setText(byId("usage-title"), TEXT.tokens);
     setText(byId("step-by-step-label"), TEXT.stepByStep);
-    setText(byId("estimate"), TEXT.estimate);
+    setText(byId("tekmil-label"), TEXT.tekmil);
     setText(byId("speed-label"), TEXT.speed);
     SPEEDS.forEach((value) => {
       const button = appendElement(byId("speed"), "button", "");
@@ -323,6 +353,11 @@ export function runTimelineApp(describe: typeof describeStep, options: TimelineO
     answer.addEventListener("keydown", ({ key }) => { if (key === "Enter") resume(); });
     screen.alt = TEXT.screen;
     setText(byId("hint"), TEXT.hint);
+    document.querySelectorAll<HTMLElement>(".info button").forEach((button) => {
+      button.setAttribute("aria-label", TEXT.info);
+      button.addEventListener("click", () => button.focus());
+      button.addEventListener("keydown", ({ key }) => { if (key === "Escape") button.blur(); });
+    });
     screen.addEventListener("click", (event) => {
       screen.focus();
       queueInput({ click: pointOnScreen(event) });
@@ -351,20 +386,20 @@ export function runTimelineApp(describe: typeof describeStep, options: TimelineO
     followRun();
   }
 
-  function assumeProgress(completed: number, isDone: boolean): RunProgress {
+  function assumeProgress(completed: number, hasFailed: boolean): RunProgress {
     const stateAt = (index: number) => {
       if (index < completed) return "done";
-      return !isDone && index === completed ? "failed" : "waiting";
+      return hasFailed && index === completed ? "failed" : "waiting";
     };
     return { phase: "finished", states: steps.map((_, index) => stateAt(index)), durations: [], speed: 1 };
   }
 
   async function showResult(result: any): Promise<void> {
-    const [, outcome, completed] = /^(done|stopped) (\d+)\//.exec(result?.content?.[0]?.text ?? "") ?? [];
+    const [, outcome, completed] = /^(done|stopped|handover) (\d+)\//.exec(result?.content?.[0]?.text ?? "") ?? [];
     const timeline: Partial<TimelineResult> = result?._meta?.[options.resultKey] ?? {};
-    status = outcome === "done" ? "done" : "failed";
+    status = outcome === "done" || outcome === "handover" ? outcome : "failed";
     const finished = timeline.progress ?? (canCallTools ? (await callTool(options.tools.progress, { steps }))?.progress : undefined);
-    progress = finished ?? assumeProgress(Number(completed ?? 0), status === "done");
+    progress = finished ?? assumeProgress(Number(completed ?? 0), status === "failed");
     reason = timeline.reason;
     usage = timeline.usage;
     render();

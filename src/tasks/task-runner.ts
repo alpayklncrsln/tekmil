@@ -1,5 +1,5 @@
 import type { Session } from "../browser/session.js";
-import { PauseRequest } from "../shared/interruption.js";
+import { HandoverRequest, PauseRequest } from "../shared/interruption.js";
 import { poll } from "../shared/time.js";
 import { StepError, type PageView, type Report, type ReportData } from "./report.js";
 import { RunControl } from "./run-control.js";
@@ -8,7 +8,10 @@ import type { Step } from "./steps.js";
 
 const MAX_CHANGE_LENGTH = 160;
 
-type Execution = { failedStep?: number; data: ReportData; viewBeforeLastAction?: string; error?: unknown };
+type Execution = { failedStep?: number; data: ReportData; viewBeforeLastAction?: string; error?: unknown; isHandover?: boolean };
+
+const isCausedByUser = (error: unknown, control: RunControl) =>
+  error instanceof HandoverRequest || (error instanceof StepError && Boolean(control.userActivity?.operatedBrowser));
 
 async function recordPage(session: Session, index: number, control: RunControl): Promise<void> {
   try {
@@ -45,8 +48,10 @@ async function execute(session: Session, steps: Step[], control: RunControl): Pr
       if ("click" in step || "select" in step) execution.viewBeforeLastAction = await session.callPage("snapshot");
       await performStep(session, step, index, { data: execution.data, control });
     } catch (error) {
-      control.settle(index, "failed");
-      return { ...execution, failedStep: index + 1, error };
+      const isHandover = isCausedByUser(error, control);
+      if (isHandover) control.release(index);
+      else control.settle(index, "failed");
+      return { ...execution, failedStep: index + 1, error, isHandover };
     }
   }
   return execution;
@@ -82,7 +87,7 @@ async function readStableView(session: Session): Promise<string> {
 
 async function describePage(session: Session, execution: Execution, includeView?: boolean): Promise<Pick<Report, "view" | "changes">> {
   const { view: viewMode, maxChangedLines } = session.settings.report;
-  if (includeView ?? (viewMode === "always" || (viewMode === "onFailure" && Boolean(execution.error)))) {
+  if (execution.isHandover || (includeView ?? (viewMode === "always" || (viewMode === "onFailure" && Boolean(execution.error))))) {
     return { view: await readStableView(session) };
   }
   if (execution.viewBeforeLastAction === undefined) return {};
@@ -100,12 +105,12 @@ export function runTask(
     session.monitor.takeNotes();
     const execution = await execute(session, steps, control);
     control.finish();
-    const { data, error } = execution;
+    const { data, error, isHandover } = execution;
     const page = await describePage(session, execution, includeView);
     const location = await session.location();
     const notes = session.monitor.takeNotes();
     return {
-      status: error ? "stopped" : "done",
+      status: isHandover ? "handover" : error ? "stopped" : "done",
       progress: `${control.completed}/${steps.length}`,
       user: control.userActivity,
       ...describeFailure(execution),

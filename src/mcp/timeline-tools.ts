@@ -51,7 +51,7 @@ export function createTimelineTools(runs: RunRegistry, sessions: SessionProvider
     }),
     defineTool(TIMELINE_TOOL_NAMES.frame, z.object({}), async () => ({ frame: await (await sessions.current())?.remote.capture() })),
     defineTool(TIMELINE_TOOL_NAMES.input, z.object({ input: remoteInputSchema }), async ({ input }) => {
-      runs.noteIntervention();
+      runs.noteIntervention(!("scroll" in input));
       await (await sessions.current())?.remote.apply(input);
       return {};
     }),

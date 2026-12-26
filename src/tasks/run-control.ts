@@ -1,5 +1,5 @@
 import type { Settings } from "../config/settings.js";
-import { PauseRequest, StopRequest, type Guard } from "../shared/interruption.js";
+import { HandoverRequest, Interruption, PauseRequest, StopRequest, type Guard } from "../shared/interruption.js";
 import { sleep } from "../shared/time.js";
 import { StepError, type PageView, type UserActivity } from "./report.js";
 
@@ -9,7 +9,7 @@ export type RunPhase = "running" | "paused" | "asking" | "finished";
 
 export type Question = { text: string; wantsAnswer: boolean };
 
-export type RunProgress = { phase: RunPhase; states: StepState[]; durations: (number | null)[]; speed: number; question?: Question };
+export type RunProgress = { phase: RunPhase; states: StepState[]; durations: (number | null)[]; speed: number; question?: Question; willHandOver?: true };
 
 export type RunCommand =
   | { action: "pause" | "resume" | "stop" }
@@ -71,9 +71,10 @@ export class RunControl implements Guard {
     this.viewerSeenAt = Date.now();
   }
 
-  noteIntervention(): void {
+  noteIntervention(changesPage: boolean): void {
     if (this.progress.phase === "finished") return;
-    this.operatedBrowser = true;
+    this.operatedBrowser ||= changesPage;
+    if (changesPage && this.progress.phase !== "asking") this.progress.willHandOver = true;
     this.pause();
   }
 
@@ -106,6 +107,10 @@ export class RunControl implements Guard {
     this.progress.states[index] = state;
   }
 
+  release(index: number): void {
+    if (this.progress.states[index] === "active") this.progress.states[index] = "waiting";
+  }
+
   finish(): void {
     this.progress.phase = "finished";
     this.progress.question = undefined;
@@ -124,10 +129,13 @@ export class RunControl implements Guard {
     const startedAt = Date.now();
     for (;;) {
       this.throwIfStopped();
-      if (this.progress.phase === "running") return;
+      if (this.progress.phase === "running") {
+        if (this.progress.willHandOver) throw new HandoverRequest();
+        return;
+      }
       const waited = Date.now() - startedAt;
       if (waited >= viewerTimeoutMs && this.viewerSeenAt < startedAt) throw new StepError("Needs the user, but nobody has the live view open; open the address from `watch` for them");
-      if (waited >= responseTimeoutMs) throw new StepError(`The user did not respond within ${responseTimeoutMs} ms`);
+      if (waited >= responseTimeoutMs) throw new Interruption(`The user did not respond within ${responseTimeoutMs} ms`);
       await sleep(RESPONSE_POLL_MS);
     }
   }

@@ -24,7 +24,7 @@ export class RunRegistry {
     return this.runs.findLast((run) => JSON.stringify(run.steps) === key)?.control;
   }
 
-  noteIntervention(): void {
-    this.runs.forEach(({ control }) => control.noteIntervention());
+  noteIntervention(changesPage: boolean): void {
+    this.runs.forEach(({ control }) => control.noteIntervention(changesPage));
   }
 }

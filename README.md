@@ -47,8 +47,9 @@ MCP ayarı:
 - Varsayılan tarayıcı kullanılır; sayfanın üstündeki menüden kurulu başka bir Chromium tarayıcısı seçilebilir.
 - İş bitince panel, aynı iş adım adım yapılsaydı harcanacak tahmini token miktarını gösterir. Hesap yereldir, ajana gönderilmez. Hatadan sonraki denemeler ve `continues` ile işaretlenen ek adımlar aynı işe sayılır.
 - Bir adıma tıklayınca canlı tarayıcı açılır; istemci destekliyorsa sağ yan panele geçer.
-- Canlı tarayıcıda tıklanabilir, kaydırılabilir ve yazılabilir. Müdahale edince iş duraklar.
-- **Duraklat**, **Devam et** ve **Durdur** bütün işi, **Engelle** tek bir adımı etkiler.
+- Canlı tarayıcıda tıklanabilir, kaydırılabilir ve yazılabilir. Müdahale edince iş durur ve devam ettirilebilir.
+- **Durdur** işi bekletir. **Devam et** kaldığı yerden sürdürür, **İşi bitir** sonucu ajana döner. **Engelle** tek bir adımı atlar.
+- Kullanıcı sayfayı değiştirip **Devam et** derse Tekmil eski adımları sürdürmez. `handover` durumuyla sayfanın son halini ajana döner; ajan kalan işi buna göre yeniden verir.
 - `ask` adımı işi durdurup kullanıcıya soru sorar. Rapordaki `user` satırı kullanıcının ne yaptığını ajana bildirir.
 
 ## Ayarlar

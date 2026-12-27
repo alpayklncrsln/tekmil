@@ -116,7 +116,7 @@ Bir özellik ancak kendi testi geçince "Eklendi" olur.
 | 2 | Kalıcı iş geçmişi | Tekmil kapanıp açılınca eski işlerin sekmeleri geri gelir; şifreler kaydedilmez |
 | 3 | Hız | Rakiplere göre en geride kalınan yer |
 | 4 | Kendini onaran kayıtlı iş | Kayıtlı işi yapay zekâsız tekrarlar; sayfa değişince yalnızca bozulan adımı sorar |
-| 5 | Firefox ve Safari | Ayrı bir bağlantı katmanı gerektiren büyük iş |
+| 5 | Firefox'un eksikleri ve Safari | Firefox çalışıyor; `script`, dokunma ve yavaş ağ yok; kendi profil eklentisi deneme aşamasında ve imzasız. Safari ayrı bir bağlantı katmanı ister |
 
 ## Neden bunlar
 

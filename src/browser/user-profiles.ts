@@ -6,9 +6,11 @@ import type { AddressInfo } from "node:net";
 import { join } from "node:path";
 import type { Settings } from "../config/settings.js";
 import { poll } from "../shared/time.js";
+import { isFirefox } from "./browser-engine.js";
 import { resolveExecutable } from "./browser-choice.js";
 import type { CdpClient } from "./cdp-client.js";
 import { AUTOMATIC, EXTENSION, parseConnectAddress, type ConnectAddress } from "./connect-address.js";
+import { readFirefoxProfiles } from "./firefox/firefox-profiles.js";
 import { findDefaultBrowser, findInstalledBrowsers } from "./installed-browsers.js";
 
 export type UserProfile = { directory: string; name: string };
@@ -45,7 +47,8 @@ export async function findUserConnection(browser: Settings["browser"]): Promise<
   return wanted && { address: wanted };
 }
 
-export async function readUserProfiles({ dataDirectory }: UserInstallation): Promise<UserProfile[]> {
+export async function readUserProfiles({ executable, dataDirectory }: UserInstallation): Promise<UserProfile[]> {
+  if (isFirefox(executable)) return readFirefoxProfiles(dataDirectory);
   const state = await readFile(join(dataDirectory, "Local State"), "utf8").then(JSON.parse).catch(() => undefined);
   const profiles: Record<string, { name?: string }> = state?.profile?.info_cache ?? {};
   const names = Object.values(profiles).map(({ name }) => name);
@@ -59,7 +62,8 @@ export async function findUserInstallation(browser: Settings["browser"]): Promis
   return undefined;
 }
 
-export function describeProfileArguments({ dataDirectory, isCustom }: UserInstallation, directory: string): string[] {
+export function describeProfileArguments({ executable, dataDirectory, isCustom }: UserInstallation, directory: string): string[] {
+  if (isFirefox(executable)) return ["--profile", directory];
   return [...(isCustom ? [`--user-data-dir=${dataDirectory}`] : []), `--profile-directory=${directory}`];
 }
 

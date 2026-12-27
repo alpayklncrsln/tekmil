@@ -295,6 +295,7 @@ const handlers: StepHandlers = {
   screen: (session, name) => session.screen.use(name),
 
   async wait(session, { text, element, url, message, stableMs = 0, timeoutMs = session.settings.timing.waitTimeoutMs }) {
+    if (message) await session.live.requireSupport();
     let lastView: string | undefined;
     const isUnchanged = async () => {
       const previous = lastView;

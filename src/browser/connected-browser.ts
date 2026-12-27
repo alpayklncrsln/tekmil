@@ -1,8 +1,10 @@
 import type { Settings } from "../config/settings.js";
+import { isFirefox } from "./browser-engine.js";
 import type { Browser } from "./browser.js";
 import { CdpClient } from "./cdp-client.js";
 import { AUTOMATIC, BROWSER_PATH, EXTENSION, type ConnectAddress } from "./connect-address.js";
 import { openExtensionLink } from "./extension-link.js";
+import { FirefoxSocket } from "./firefox/firefox-socket.js";
 import { Session } from "./session.js";
 import { findUserConnection, findUserInstallation, openUserProfile, readUserProfiles, type UserInstallation, type UserProfile } from "./user-profiles.js";
 
@@ -12,6 +14,7 @@ const DISCOVERY_TIMEOUT_MS = 5_000;
 const APPROVAL_TIMEOUT_MS = 45_000;
 const NOT_FOUND = 404;
 const HOW_TO_ALLOW = "The user must open their browser, allow remote debugging at chrome://inspect/#remote-debugging and accept the permission prompt for each connection; do not retry without asking them";
+const ONLY_EXTENSION = "The user's own Firefox can only be reached through the Tekmil extension; set `browser.connect` to \"extension\"";
 const PROFILE_NEEDED = "The user has several browser profiles and has not chosen one. Ask them to choose it in the menu at the top of the live view (open it with `watch`), then run again; only the user may choose";
 const CONNECTION_LOST = "The user's browser was closed or ended the connection; the next run connects again. Browser connection is closed";
 
@@ -37,8 +40,9 @@ export class ConnectedBrowser implements BrowserHandle {
   private constructor(private client: CdpClient, private settings: Settings, private installation?: UserInstallation) {}
 
   static async connect(settings: Settings, approvalTimeoutMs = APPROVAL_TIMEOUT_MS): Promise<ConnectedBrowser> {
-    const { connect, profile } = settings.browser;
+    const { connect, profile, name } = settings.browser;
     if (connect === EXTENSION) return ConnectedBrowser.connectThroughExtension(settings, approvalTimeoutMs);
+    if (name === "firefox") throw new Error(ONLY_EXTENSION);
     const connection = await findUserConnection(settings.browser);
     if (!connection) throw new Error(`No browser that allows a connection is open. ${HOW_TO_ALLOW}`);
     const { address, installation } = connection;
@@ -63,7 +67,8 @@ export class ConnectedBrowser implements BrowserHandle {
     requireChoice(profiles, settings.browser.profile);
     const profile = profiles.length > 1 ? settings.browser.profile : profiles[0]!.directory;
     const socket = await openExtensionLink(installation, profile, approvalTimeoutMs);
-    return new ConnectedBrowser(new CdpClient(socket, CONNECTION_LOST), settings);
+    const link = isFirefox(installation.executable) ? await FirefoxSocket.throughExtension(socket) : socket;
+    return new ConnectedBrowser(new CdpClient(link, CONNECTION_LOST), settings);
   }
 
   get closed(): boolean {

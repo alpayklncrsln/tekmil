@@ -23,6 +23,10 @@ export class BrowserProcess {
     return new BrowserProcess(spawn(executable, args, { stdio: ["ignore", "ignore", "pipe"] }));
   }
 
+  get recentOutput(): string {
+    return this.output;
+  }
+
   get hasFailed(): boolean {
     return this.startError !== undefined || this.child.signalCode !== null || Boolean(this.child.exitCode);
   }

@@ -11,7 +11,7 @@ function finish(title, text) {
 
 async function answer(isAllowed) {
   byId("allow").disabled = byId("refuse").disabled = true;
-  const isConnected = await chrome.runtime.sendMessage({ address, isAllowed });
+  const isConnected = await (globalThis.browser ?? chrome).runtime.sendMessage({ address, isAllowed });
   if (!isAllowed) return finish("Reddedildi", "Tekmil bu profile bağlanmadı. Bu sekmeyi kapatabilirsin.");
   if (!isConnected) return finish("Bağlanılamadı", "İsteğin süresi dolmuş. İşi yeniden başlat.");
   window.close();

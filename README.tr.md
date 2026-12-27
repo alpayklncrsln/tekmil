@@ -43,16 +43,16 @@ MCP destekleyen yapay zekâ araçlarıyla çalışır. Playwright kullanmaz, Chr
 
 **Sınırları**
 - Bot korumalarını ve CAPTCHA'ları aşmaya çalışmaz. Böyle bir sayfada durur ve nedenini söyler.
-- Yalnızca Chrome ve Edge gibi Chromium tabanlı tarayıcılarla çalışır. Firefox ve Safari desteklenmez.
+- Firefox desteği yeni ve eksikleri var: `script` adımı, dokunma hareketleri, yavaş ağ, koyu tema, geçiş anahtarı ve MHTML kopyası yok; canlı bağlantı mesajları da beklenemez. Kendi Firefox profilin, henüz deneme aşamasındaki ayrı bir eklentiyle kullanılır; eklenti imzasız olduğu için Firefox her açıldığında yeniden yüklenmelidir. İş bunlardan birini isterse Tekmil bunu söyler. Safari desteklenmez.
 - Yarış ve kararlılık sonuçları yalnızca Windows 11'de ölçüldü. macOS ve Linux'ta pürüz çıkabilir.
 - Sayarak artan rakamlarda sayının ara halini okuyabilir. Önemli sayılarda okumadan önce `wait` ile sonucu bekle.
-- Kendi Chrome profiline eklentiyle bağlanma özelliği henüz deneme aşamasında.
+- Kendi Chrome ya da Brave profiline eklentiyle bağlanma özelliği henüz deneme aşamasında.
 
 Kurulum, ayarlar, örnekler ve sık sorunlar [wiki'de](https://github.com/alpayklncrsln/tekmil/wiki/Home#türkçe) anlatılıyor. Bütün adımlar [kılavuzda](docs/KILAVUZ.md), özelliklerin testleri [yol haritasında](ROADMAP.md).
 
 ## Kurulum
 
-Node.js 22 veya üstü ile Chrome ya da Edge gerekir.
+Node.js 22 veya üstü ile Chrome, Edge, Brave ya da Firefox gerekir. Başka birini seçmezsen Tekmil varsayılan tarayıcını kullanır.
 
 ```
 git clone https://github.com/alpayklncrsln/tekmil.git
@@ -191,7 +191,7 @@ Token'da berabere. Paneldeki "Tekmil'siz" sayısı bu işte yaklaşık yüzde 41
 - Yalnızca Claude modelleri denendi. Başka modeller için bir şey söyleyemem.
 - Deneme siteleri henüz bu depoda değil. Aynı ölçümü birebir tekrarlamak şimdilik mümkün değil.
 
-Tekmil'in kendi kodunu denetleyen 325 otomatik test var. `npm test` ile çalıştırabilirsin.
+Tekmil'in kendi kodunu denetleyen 335 otomatik test var. `npm test` ile çalıştırabilirsin.
 
 ### Kararlılık ölçümü
 

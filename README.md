@@ -43,16 +43,16 @@ It works with AI tools that support MCP. It does not use Playwright; it talks to
 
 **Limits**
 - It does not try to get past bot protection or CAPTCHAs. It stops there and says why.
-- It only works with Chromium-based browsers such as Chrome and Edge. Firefox and Safari are not supported.
+- Firefox support is new and has gaps: no `script` steps, touch gestures, slow networks, dark mode, passkeys or MHTML copies, and live connection messages cannot be awaited. Your own Firefox profile works through a separate extension that is still experimental and unsigned, so it must be loaded again each time Firefox starts. Tekmil says so when a job needs one of these. Safari is not supported.
 - The race and stability results below were measured on Windows 11 only. Expect rough edges on macOS and Linux.
 - On numbers that count up it may read a value in between. Before reading an important number, `wait` for the final result.
-- Connecting to your own Chrome profile through the extension is still experimental.
+- Connecting to your own Chrome or Brave profile through the extension is still experimental.
 
 Setup, settings, examples and common problems are explained in the [wiki](https://github.com/alpayklncrsln/tekmil/wiki/Home#english). Every single step is in the [guide](docs/KILAVUZ.md), and the features with their tests are in the [roadmap](ROADMAP.md). These two are in Turkish for now.
 
 ## Installation
 
-You need Node.js 22 or later, and Chrome or Edge.
+You need Node.js 22 or later, and Chrome, Edge, Brave or Firefox. Tekmil uses your default browser unless you choose another one.
 
 ```
 git clone https://github.com/alpayklncrsln/tekmil.git
@@ -117,7 +117,7 @@ The full tables and how everything was measured are in the [Turkish README](READ
 
 ### Stability
 
-325 automatic tests check Tekmil's own code. Run them with `npm test`.
+335 automatic tests check Tekmil's own code. Run them with `npm test`.
 
 `npm run stability` tries 12 difficult page patterns ten times under each of six conditions. The patterns include endless scrolling, late cookie notices, confirmation windows, unnamed buttons and rows that are redrawn all the time. There are 120 attempts per condition:
 

@@ -10,8 +10,8 @@ export async function resolveExecutable({ executablePath, name }: Settings["brow
   const browsers = findInstalledBrowsers();
   const chosen = name === "default" ? await findDefaultBrowser(browsers) : browsers.find((browser) => browser.name === name);
   if (chosen) return chosen.path;
-  if (!browsers.length) throw new Error("No Chromium-based browser is installed");
-  const problem = name === "default" ? "The user's default browser is not Chromium-based" : `${name} is not installed`;
+  if (!browsers.length) throw new Error("No supported browser is installed");
+  const problem = name === "default" ? "The user's default browser is not supported" : `${name} is not installed`;
   throw new Error(`${problem}. Ask the user which one to use and pass it to \`watch\` as \`browser\`: ${browsers.map((browser) => browser.name).join(", ")}`);
 }
 

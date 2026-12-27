@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { Browser } from "../src/browser/browser.js";
-import { matchDefaultBrowser, type InstalledBrowser } from "../src/browser/installed-browsers.js";
+import { matchDefaultBrowser, parseDefaultId, type InstalledBrowser } from "../src/browser/installed-browsers.js";
 import { loadSettings, saveBrowserSettings, settingsSchema } from "../src/config/settings.js";
 import type { Step } from "../src/tasks/steps.js";
 import { runTask } from "../src/tasks/task-runner.js";
@@ -114,9 +114,14 @@ test("remembers the chosen browser and keeps the other settings", async () => {
   assert.deepEqual([chosen.name, chosen.executablePath, chosen.headless, report.viewMaxLength], ["edge", "", false, 500]);
 });
 
-test("uses the default browser only when it is Chromium-based", () => {
-  const installed: InstalledBrowser[] = [{ name: "chrome", title: "Chrome", path: "c" }, { name: "brave", title: "Brave", path: "b" }];
+test("recognises the default browser on every system", () => {
+  const installed: InstalledBrowser[] = [{ name: "chrome", title: "Chrome", path: "c" }, { name: "brave", title: "Brave", path: "b" }, { name: "firefox", title: "Firefox", path: "f" }];
   assert.equal(matchDefaultBrowser(installed, "BraveHTML")?.name, "brave");
-  assert.equal(matchDefaultBrowser(installed, "FirefoxURL-308046B0AF4A39CB"), undefined);
+  assert.equal(matchDefaultBrowser(installed, "FirefoxURL-308046B0AF4A39CB")?.name, "firefox");
+  assert.equal(matchDefaultBrowser(installed, "IE.HTTPS"), undefined);
+  const nameOn = (platform: NodeJS.Platform, output: string) => matchDefaultBrowser(installed, parseDefaultId(platform, output))?.name;
+  assert.equal(nameOn("linux", "firefox_firefox.desktop\n"), "firefox");
+  assert.equal(nameOn("linux", "brave-browser.desktop\n"), "brave");
+  assert.equal(nameOn("darwin", '{\n LSHandlerRoleAll = "com.brave.browser";\n LSHandlerURLScheme = http;\n},\n{\n LSHandlerRoleAll = "org.mozilla.firefox";\n LSHandlerURLScheme = https;\n}'), "firefox");
   assert.equal(matchDefaultBrowser(installed, undefined)?.name, "chrome");
 });

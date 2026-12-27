@@ -87,7 +87,7 @@ export function createPointer({ collapse, shorten, textOf }: Dom, { locate, targ
       return current instanceof Element && [current, ...((current as HTMLInputElement).labels ?? [])].some((receiver) => event.composedPath().includes(receiver));
     };
     const judge = (event: Event) => {
-      if (!event.isTrusted) return;
+      if (!event.isTrusted && !(globalThis as any).tekmilPage?.hasSent(event)) return;
       guard.hasArrived = true;
       if (!isJudged) guard.isMissed = !isAimed(event);
       isJudged = true;

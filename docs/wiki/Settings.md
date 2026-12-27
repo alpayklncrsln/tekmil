@@ -14,7 +14,7 @@ For an English live view:
 | --- | --- | --- |
 | `timeline.language` | `"tr"` | Language of the live view: `"tr"` or `"en"` |
 | `timeline.pictures` | `"asked"` | Photo proof of each step: `"asked"`, `"always"` or `"never"` |
-| `browser.name` | `"default"` | Which Chromium-based browser is used, such as `"chrome"` or `"edge"` |
+| `browser.name` | `"default"` | Which browser is used: your default one, or for example `"chrome"`, `"edge"`, `"brave"` or `"firefox"` |
 | `browser.headless` | `true` | `false` opens a visible browser window |
 | `browser.watchIn` | `"ask"` | Where you watch: `"browser"`, `"panel"`, `"both"` or `"ask"` |
 | `browser.connect` | `""` | `"extension"` uses your own Chrome; read the risk in [Installation](https://github.com/alpayklncrsln/tekmil/wiki/Installation#english) first |
@@ -42,7 +42,7 @@ Tekmil ayar dosyası olmadan da çalışır. Bir şeyi değiştirmek için yaln�
 | --- | --- | --- |
 | `timeline.language` | `"tr"` | Canlı panelin dili: `"tr"` veya `"en"` |
 | `timeline.pictures` | `"asked"` | Her adımın fotoğraflı kanıtı: istenince (`"asked"`), her zaman (`"always"`), hiç (`"never"`) |
-| `browser.name` | `"default"` | Kullanılacak Chromium tabanlı tarayıcı, örneğin `"chrome"` ya da `"edge"` |
+| `browser.name` | `"default"` | Kullanılacak tarayıcı: varsayılan tarayıcın ya da örneğin `"chrome"`, `"edge"`, `"brave"`, `"firefox"` |
 | `browser.headless` | `true` | `false` yazılırsa tarayıcı penceresi görünür |
 | `browser.watchIn` | `"ask"` | Nereden izleyeceğin: `"browser"`, `"panel"`, `"both"` ya da her seferinde sor (`"ask"`) |
 | `browser.connect` | `""` | `"extension"` kendi Chrome'unu kullanır; önce [Kurulum](https://github.com/alpayklncrsln/tekmil/wiki/Installation#türkçe) sayfasındaki riski oku |

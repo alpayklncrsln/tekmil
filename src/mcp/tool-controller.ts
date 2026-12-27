@@ -26,7 +26,7 @@ const RUN_DESCRIPTION = "Runs the steps in order and returns one short report. S
 const textContent = (text: string) => [{ type: "text" as const, text }];
 
 export function createServer(sessions: SessionProvider, settings: Settings): McpServer {
-  const server = new McpServer({ name: "tekmil", title: "Tekmil", version: "0.1.0", icons: [{ src: ICON_ADDRESS, mimeType: ICON_TYPE, sizes: [ICON_SIZE] }] }, { instructions: writeInstructions(settings) + adviseOnConnection(settings) });
+  const server = new McpServer({ name: "tekmil", title: "Tekmil", version: "0.2.0", icons: [{ src: ICON_ADDRESS, mimeType: ICON_TYPE, sizes: [ICON_SIZE] }] }, { instructions: writeInstructions(settings) + adviseOnConnection(settings) });
   announceCompactSchemas(server);
   const sessionSchema = z.string().min(1).max(40).optional().describe(describeSessions(settings));
   const timeline = new TimelineController(sessions, settings);

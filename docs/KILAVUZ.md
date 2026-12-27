@@ -113,7 +113,7 @@ Ekran, ağ ve sahte yanıt ayarları sayfa açan bir sonraki işte sıfırlanır
 - `watch` aracı izleme sayfasının adresini döner; ajan bunu sohbetin yanındaki tarayıcı panelinde açar.
 - Panel bir kez açılır; her iş ayrı bir sekmede durur. Eski sekmeye tıklayınca o işin adımları ve sonucu gelir, yeni iş seni oradan koparmaz. En sağdaki sekme son iştir; ona dönünce yeni işler yine kendiliğinden izlenir. Son 50 iş, Tekmil kapanana kadar durur.
 - İzlenirken adımlar yavaşlar. Hız 0,5x ile 5x arasında seçilir ve sonraki işlerde de geçerlidir.
-- Varsayılan tarayıcı kullanılır; sayfanın üstündeki menüden kurulu başka bir Chromium tarayıcısı seçilebilir.
+- Varsayılan tarayıcı kullanılır; sayfanın üstündeki menüden kurulu başka bir tarayıcı seçilebilir. Firefox desteği yeni ve eksikleri var: `script` adımı, dokunma hareketleri, yavaş ağ, koyu tema, geçiş anahtarı ve MHTML kopyası yok; canlı bağlantı mesajları da beklenemez. Kendi Firefox profilin, henüz deneme aşamasındaki ayrı bir eklentiyle kullanılır. İş bunlardan birini isterse Tekmil bunu söyler. Safari desteklenmez.
 - İş bitince panel, Tekmil'e giden ve ondan dönen metnin yaklaşık token miktarını gösterir (4 karakter 1 token sayılır). Yanında, aynı iş Tekmil'siz ve adım adım yapılsaydı ne harcanacağının tahmini durur. Tahmin, sayfanın her adımda baştan okunduğunu varsayar; az okuyan bir yapay zekâda gerçek fark daha küçük olabilir. Hesap yereldir, ajana gönderilmez. Hatadan sonraki denemeler ve `continues` ile işaretlenen ek adımlar aynı işe sayılır.
 - Bir adıma tıklayınca canlı tarayıcı açılır; istemci destekliyorsa sağ yan panele geçer.
 - Canlı tarayıcıda tıklanabilir, kaydırılabilir ve yazılabilir. Müdahale edince iş durur ve devam ettirilebilir.
@@ -205,12 +205,23 @@ Varsayılan olarak kapalıdır ve yalnızca ayar dosyasından açılır; ajan a�
 
 ### Eklentiyle (deneme aşamasında)
 
-1. Kullanacağın Chrome profilinde `chrome://extensions` sayfasını aç, **Geliştirici modu**nu aç, **Paketlenmemiş öğe yükle** ile bu projedeki `extension` klasörünü seç. Her profil için bir kez yapılır.
+1. Kullanacağın Chrome profilinde `chrome://extensions` sayfasını (Brave'de `brave://extensions`) aç, **Geliştirici modu**nu aç, **Paketlenmemiş öğe yükle** ile bu projedeki `extension` klasörünü seç. Her profil için bir kez yapılır.
 2. `~/.tekmil/config.json` dosyasına şunu ekle: `{ "browser": { "connect": "extension" } }`
 3. Tekmil'i yeniden başlat, canlı paneli açtır ve üstteki **Profil** menüsünden profili seç. Sen seçmeden bağlanmaz, ajan da senin yerine seçemez.
 4. İş başlarken Chrome'da Tekmil'in izin sayfası açılır; 45 saniye içinde **İzin ver**'e bas.
 
 Eklenti yalnızca Tekmil'in açtığı sekmelere ve onlardan açılanlara erişir, öbür sekmelerini göstermez. Chrome bu sırada üstte "Tekmil bu tarayıcıda hata ayıklamaya başladı" şeridini gösterir; oradaki **İptal** bağlantıyı hemen keser.
+
+#### Firefox
+
+1. Tekmil'i `npm run build` ile derle. Firefox eklentisi `dist/firefox-extension` klasörüne yazılır.
+2. Kullanacağın Firefox profilinde `about:debugging#/runtime/this-firefox` sayfasını aç, **Geçici Eklenti Yükle** ile `dist/firefox-extension/manifest.json` dosyasını seç.
+3. `~/.tekmil/config.json` dosyasına şunu ekle: `{ "browser": { "name": "firefox", "connect": "extension" } }`
+4. Tekmil'i yeniden başlat. İş başlarken açılan sayfada **İzin ver**'e bas.
+
+**Firefox'u her açtığında eklentiyi yeniden yükle (2. adım).** Eklenti şu an imzasız olduğu için Firefox kapanınca silinir. Kalıcı olması için kendi Mozilla hesabınla imzala: `npx web-ext sign --channel unlisted --source-dir dist/firefox-extension`.
+
+Firefox'ta sayfa, Tekmil'in tıklamalarını bir insanın yapmadığını görebilir; bu yüzden az sayıda düğme tepki vermeyebilir. Yalnızca fare üzerindeyken açılan menüler kapalı kalabilir. Tekmil orada dosya seçemez ve soru pencerelerini yanıtlayamaz, bunları senden ister. Eklenti çerezlerini okuma izni istemediği için `request` adımları da çalışmaz.
 
 ### Eklentisiz
 

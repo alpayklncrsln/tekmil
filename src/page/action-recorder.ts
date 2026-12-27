@@ -174,6 +174,10 @@ export function installActionRecorder(
 
   listen("dragstart", (event) => report({ skipped: `drag of ${describe(elementsOf(event)[0] ?? document.body)}; add a \`drag\` step` }));
 
-  listen("blur", ({ target }) => { if (target === window) noteFrame(); });
+  listen("blur", ({ target }) => {
+    if (target !== window) return;
+    if (document.activeElement?.localName === "iframe") noteFrame();
+    else setTimeout(noteFrame);
+  });
   noteFrame();
 }

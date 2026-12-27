@@ -105,6 +105,15 @@ test("hands the page back to the agent after the user steps in and continues", a
   assert.deepEqual(control.progress.states, ["done", "waiting", "waiting", "waiting"]);
 });
 
+test("notices the user's change even when they continue at once", async () => {
+  const { control, report, reach } = start([{ goto: `${site.url}/remote` }, NEVER, readClicks]);
+  await reach(1);
+  control.noteIntervention(true);
+  control.apply({ action: "resume" });
+  const { status, reason } = await report;
+  assert.deepEqual([status, reason], ["handover", "Step 2: The user changed the page and handed control back"]);
+});
+
 test("scrolling pauses the run without changing its plan", async () => {
   const { control, report, reach } = start([{ goto: `${site.url}/remote` }, { click: { button: "Beklet" } }, { click: { button: "Geciken" } }, readClicks]);
   await reach(2);

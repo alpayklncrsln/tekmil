@@ -12,8 +12,8 @@ function isRunning(processId: number): boolean {
   }
 }
 
-export const removeProfile = (path: string): Promise<void> =>
-  rm(path, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }).catch(() => {});
+export const removeProfile = (path: string, maxRetries = 10): Promise<void> =>
+  rm(path, { recursive: true, force: true, maxRetries, retryDelay: 200 }).catch(() => {});
 
 async function removeAbandonedProfiles(): Promise<void> {
   const names = await readdir(tmpdir()).catch(() => []);
@@ -21,7 +21,7 @@ async function removeAbandonedProfiles(): Promise<void> {
     const owner = OWNED_PROFILE.exec(name)?.[1];
     return owner !== undefined && !isRunning(Number(owner));
   });
-  await Promise.all(abandoned.map((name) => removeProfile(join(tmpdir(), name))));
+  await Promise.all(abandoned.map((name) => removeProfile(join(tmpdir(), name), 0)));
 }
 
 export async function createProfile(): Promise<string> {

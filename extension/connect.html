@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Tekmil bağlantısı</title>
+<link rel="icon" href="icons/icon-32.png">
+<style>
+  :root { color-scheme: light dark; font: 16px/1.5 system-ui, sans-serif; }
+  body { display: grid; place-items: center; min-height: 100vh; margin: 0; }
+  main { max-width: 26rem; padding: 2rem; }
+  h1 { font-size: 1.35rem; margin: 0 0 .75rem; }
+  div { display: flex; gap: .75rem; margin-top: 1.5rem; }
+  button { font: inherit; padding: .6rem 1.1rem; border-radius: .5rem; border: 1px solid #8886; cursor: pointer; }
+  #allow { background: #1f8a63; border-color: #1f8a63; color: #fff; }
+</style>
+<main>
+  <img src="icons/icon-128.png" alt="" width="48" height="48">
+  <h1 id="title">Tekmil bu profilde çalışmak istiyor</h1>
+  <p id="text">İzin verirsen yapay zekâ kendi açtığı sekmelerde, bu profildeki girişlerinle işlem yapabilir. Öbür sekmelerini görmez. Bu isteği sen başlatmadıysan reddet.</p>
+  <div id="actions"><button id="allow">İzin ver</button><button id="refuse">Reddet</button></div>
+</main>
+<script src="connect.js"></script>
+</html>

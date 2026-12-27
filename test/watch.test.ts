@@ -4,6 +4,7 @@ import { Browser } from "../src/browser/browser.js";
 import type { Session } from "../src/browser/session.js";
 import { settingsSchema } from "../src/config/settings.js";
 import { poll } from "../src/shared/time.js";
+import { startBrokenSite } from "./support/broken-site.js";
 import { startFixtureSite, type FixtureSite } from "./support/fixture-site.js";
 import { connectMcpClient } from "./support/mcp-client.js";
 
@@ -49,8 +50,8 @@ test("shows the browser by itself, takes an answer and follows the next run", as
   const { text } = await run;
   assert.match(text, /^done 2\/2\nuser {"answers":{"reply":"evet"}}/);
   await waitInView(`view.body.className === "done"`);
-  await waitInView(`!view.getElementById("usage").hidden && /daha az/.test(view.getElementById("saving").textContent)`);
-  assert.doesNotMatch(text, /stepByStep|token/i);
+  await waitInView(`!view.getElementById("usage").hidden && /tahminen .*daha az/.test(view.getElementById("saving").textContent) && !view.getElementById("inexact").hidden && /kesin değil/.test(view.getElementById("inexact").textContent)`);
+  assert.doesNotMatch(text, /token/i);
   const isEstimateVisible = `view.defaultView.getComputedStyle(view.getElementById("usage-details")).visibility === "visible"`;
   assert.equal(await inView(isEstimateVisible), false);
   await inView(`view.querySelector('[aria-describedby="usage-details"]').click()`);
@@ -75,10 +76,10 @@ test("shows the browser by itself, takes an answer and follows the next run", as
   await third;
 });
 
-test("shows no percentage when no step has completed", async () => {
+test("shows only the real spending when no step has completed", async () => {
   const { text } = await mcp.call("run", { steps: [{ click: { button: "Olmayan düğme" } }] });
   assert.match(text, /^stopped 0\/1/);
-  await waitInView(`view.body.className === "failed" && view.getElementById("saving").textContent === "Henüz tamamlanan adım yok"`);
+  await waitInView(`view.body.className === "failed" && view.getElementById("saving").textContent === "" && view.getElementById("step-by-step").hidden && view.getElementById("tekmil-tokens").textContent !== ""`);
 });
 
 test("follows a failed run into its retry", async () => {
@@ -104,4 +105,41 @@ test("reports the page after the user steps in, and the agent carries on from th
   const rest = await mcp.call("run", { steps: [{ click: { button: "Say" } }], continues: true });
   assert.match(rest.text, /^done 1\/1/);
   await waitInView(`view.body.className === "done" && /2 çalıştırmanın/.test(view.getElementById("usage-details").textContent)`);
+});
+
+test("shows what broke under its step, and runs the same steps again without the agent", async () => {
+  const broken = await startBrokenSite();
+  try {
+    const { text } = await mcp.call("run", { steps: broken.press("/fixable") });
+    assert.match(text, /^done 2\/2\n[^]*"errors":\["#1 step 2: GET \/fixable-api returned 500/);
+    assert.match((await mcp.call("inspect", { error: 1 })).text, /^<page_data_[^]*Response: bozuk/);
+    assert.equal((await mcp.call("inspect", { error: 9 })).failed, true);
+    await waitInView(`/returned 500/.test(view.querySelector("li:nth-child(2) .error summary").textContent) && !view.getElementById("rerun").hidden`);
+    broken.fix();
+    await inView(`view.getElementById("rerun").click()`);
+    await waitInView(`view.body.className === "done" && view.getElementById("status-hint").textContent === "Hatalar: 1 düzeldi" && !view.querySelector(".error")`);
+    assert.match((await mcp.call("run", { steps: [{ wait: { text: "denendi" } }] })).text, /^done 1\/1\nuser {"reran":\["done 2\/2, 0 errors"\]}/);
+  } finally {
+    broken.close();
+  }
+});
+
+test("counts the attempts of a repeated step and lists the failed ones", async () => {
+  const steps = [{
+    repeat: {
+      values: ["Mavi", "Mor"],
+      steps: [{ goto: `${site.url}/search?q={{value}}` }, { wait: { text: "{{value}} defter", timeoutMs: 300 } }],
+    },
+  }];
+  const { text } = await mcp.call("run", { steps });
+  assert.match(text, /^stopped 0\/1\n/);
+  await waitInView(`view.querySelector(".attempts").textContent === "2/2 · 1 geçti · 1 kaldı"`);
+  await waitInView(`view.querySelector(".error summary").textContent === "#2 “Mor”: Beklenen içerik görünmedi"`);
+});
+
+test("says which field the AI was asked about", async () => {
+  const { text, failed } = await mcp.call("run", { steps: [{ goto: `${site.url}/form` }, { type: { field: "Ad" } }] });
+  assert.match(text, /^input 1\/2\n/);
+  assert.equal(failed, false);
+  await waitInView(`view.body.className === "input" && view.getElementById("status-hint").textContent === 'Değeri bilinmeyen alan: "Ad"' && !view.querySelector("li.failed")`);
 });

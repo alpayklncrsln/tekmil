@@ -1,0 +1,81 @@
+import { mkdir, realpath, rename, stat } from "node:fs/promises";
+import { homedir } from "node:os";
+import { basename, extname, isAbsolute, join, relative, resolve } from "node:path";
+import type { Settings } from "../config/settings.js";
+import { poll } from "../shared/time.js";
+import type { PageTarget } from "./page-target.js";
+
+const DEFAULT_DOWNLOAD_DIRECTORY = join(homedir(), ".tekmil", "downloads");
+const POLL_MS = 50;
+
+type Download = { guid: string; suggestedName: string; state: "inProgress" | "completed" | "canceled" };
+
+async function findInside(directory: string, path: string): Promise<string | undefined> {
+  const root = await realpath(directory).catch(() => undefined);
+  const file = root && await realpath(resolve(root, path)).catch(() => undefined);
+  if (!root || !file) return undefined;
+  const position = relative(root, file);
+  return position.startsWith("..") || isAbsolute(position) ? undefined : file;
+}
+
+export class FileTransfer {
+  private download?: Download;
+
+  constructor(private target: PageTarget, private settings: Settings["files"]) {
+    target.onBrowser("Browser.downloadWillBegin", ({ frameId, guid, suggestedFilename }) => {
+      if (frameId === target.mainFrameId) this.download ??= { guid, suggestedName: suggestedFilename, state: "inProgress" };
+    });
+    target.onBrowser("Browser.downloadProgress", ({ guid, state }) => {
+      if (this.download && this.download.guid === guid) this.download.state = state;
+    });
+  }
+
+  async resolveUpload(path: string): Promise<string> {
+    const root = resolve(this.settings.uploadDirectory || process.cwd());
+    const file = await findInside(root, path);
+    if (!file) throw new Error(`No file "${path}" in the upload folder ${root}; the user can change it with files.uploadDirectory`);
+    return file;
+  }
+
+  async resolveDocument(path: string): Promise<string> {
+    return await findInside(this.downloadDirectory, path) ?? this.resolveUpload(path);
+  }
+
+  private get downloadDirectory(): string {
+    return resolve(this.settings.downloadDirectory || DEFAULT_DOWNLOAD_DIRECTORY);
+  }
+
+  async receive(start: () => Promise<void>, startTimeoutMs: number, isCancelled: () => void): Promise<string> {
+    this.target.requireOwnProfile("The download step");
+    const directory = this.downloadDirectory;
+    await mkdir(directory, { recursive: true });
+    this.download = undefined;
+    await this.target.configureBrowser("Browser.setDownloadBehavior", { behavior: "allowAndName", downloadPath: directory, eventsEnabled: true });
+    try {
+      await start();
+      const observe = async () => {
+        isCancelled();
+        return this.download;
+      };
+      if (!await poll(observe, { until: Boolean, timeoutMs: startTimeoutMs, intervalMs: POLL_MS })) throw new Error("No download started");
+      await poll(observe, { until: (download) => download?.state !== "inProgress", timeoutMs: this.settings.downloadTimeoutMs, intervalMs: POLL_MS });
+      return await this.keep(directory);
+    } finally {
+      await this.target.configureBrowser("Browser.setDownloadBehavior", { behavior: "deny" });
+    }
+  }
+
+  private async keep(directory: string): Promise<string> {
+    const download = this.download as Download;
+    if (download.state === "inProgress") throw new Error(`The download of ${download.suggestedName} did not finish within ${this.settings.downloadTimeoutMs} ms`);
+    if (download.state === "canceled") throw new Error(`The browser cancelled the download of ${download.suggestedName}`);
+    const received = join(directory, download.guid);
+    const name = basename(download.suggestedName).replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_");
+    const extension = extname(name);
+    const wanted = join(directory, name);
+    const isTaken = await stat(wanted).then(() => true, () => false);
+    const path = isTaken ? join(directory, `${basename(name, extension)}-${download.guid.slice(0, 8)}${extension}`) : wanted;
+    await rename(received, path);
+    return `${path} (${(await stat(path)).size} bytes)`;
+  }
+}

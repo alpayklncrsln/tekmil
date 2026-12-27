@@ -1,8 +1,10 @@
 import * as z from "zod";
-import { REMOTE_KEYS } from "../browser/remote-control.js";
+import { NAMED_KEYS } from "../browser/keyboard.js";
 import type { RunRegistry } from "../timeline/run-registry.js";
 import type { SessionProvider } from "./session-provider.js";
-import { stepListSchema } from "./step-list.js";
+import { stepListSchema, type Step } from "../tasks/steps.js";
+
+const receivedSteps = z.array(z.looseObject({})).pipe(stepListSchema);
 
 export type TimelineTool = {
   name: string;
@@ -10,7 +12,7 @@ export type TimelineTool = {
   handle: (input: unknown) => Promise<{ content: []; structuredContent: Record<string, unknown> }>;
 };
 
-export const TIMELINE_TOOL_NAMES = { progress: "run_progress", control: "run_control", frame: "live_frame", input: "live_input" };
+export const TIMELINE_TOOL_NAMES = { progress: "run_progress", control: "run_control", frame: "live_frame", input: "live_input", rerun: "run_again", picture: "step_picture" };
 
 const stepIndex = z.int().min(0);
 const commandSchema = z.union([
@@ -25,7 +27,7 @@ const remoteInputSchema = z.union([
   z.strictObject({ click: z.strictObject({ x: fraction, y: fraction }) }),
   z.strictObject({ scroll: z.strictObject({ x: fraction, y: fraction, deltaY: z.number() }) }),
   z.strictObject({ text: z.string().min(1) }),
-  z.strictObject({ key: z.enum(REMOTE_KEYS) }),
+  z.strictObject({ key: z.enum(NAMED_KEYS) }),
   z.strictObject({ back: z.literal(true) }),
 ]);
 
@@ -37,22 +39,29 @@ function defineTool<S extends z.ZodObject>(name: string, inputSchema: S, respond
   };
 }
 
-export function createTimelineTools(runs: RunRegistry, sessions: SessionProvider): TimelineTool[] {
+export function createTimelineTools(runs: RunRegistry, sessions: SessionProvider, rerun: (steps: Step[]) => void): TimelineTool[] {
+  const findWatched = (steps?: Step[]) => (steps && runs.findRun(steps)) ?? runs.latest;
   return [
-    defineTool(TIMELINE_TOOL_NAMES.progress, z.object({ steps: stepListSchema }), ({ steps }) => {
+    defineTool(TIMELINE_TOOL_NAMES.progress, z.object({ steps: receivedSteps }), ({ steps }) => {
       const run = runs.find(steps);
       run?.noteViewer();
       return { progress: run?.progress };
     }),
-    defineTool(TIMELINE_TOOL_NAMES.control, z.object({ steps: stepListSchema, command: commandSchema }), ({ steps, command }) => {
+    defineTool(TIMELINE_TOOL_NAMES.control, z.object({ steps: receivedSteps, command: commandSchema }), ({ steps, command }) => {
       const run = runs.find(steps);
       run?.apply(command);
       return { progress: run?.progress };
     }),
-    defineTool(TIMELINE_TOOL_NAMES.frame, z.object({}), async () => ({ frame: await (await sessions.current())?.remote.capture() })),
-    defineTool(TIMELINE_TOOL_NAMES.input, z.object({ input: remoteInputSchema }), async ({ input }) => {
-      runs.noteIntervention(!("scroll" in input));
-      await (await sessions.current())?.remote.apply(input);
+    defineTool(TIMELINE_TOOL_NAMES.rerun, z.object({ steps: receivedSteps }), ({ steps }) => {
+      rerun(steps);
+      return {};
+    }),
+    defineTool(TIMELINE_TOOL_NAMES.picture, z.object({ steps: receivedSteps, step: stepIndex }), ({ steps, step }) => ({ picture: runs.find(steps)?.evidence?.pictureOf(step) })),
+    defineTool(TIMELINE_TOOL_NAMES.frame, z.object({ steps: receivedSteps.optional() }), async ({ steps }) => ({ frame: await sessions.current(findWatched(steps)?.session)?.remote.capture() })),
+    defineTool(TIMELINE_TOOL_NAMES.input, z.object({ input: remoteInputSchema, steps: receivedSteps.optional() }), async ({ input, steps }) => {
+      const watched = findWatched(steps);
+      runs.noteIntervention(!("scroll" in input), watched);
+      await sessions.current(watched?.session)?.remote.apply(input);
       return {};
     }),
   ];

@@ -1,7 +1,9 @@
-import { BrowserClosed } from "../shared/interruption.js";
+import { BrowserClosed, NoResponse } from "../shared/interruption.js";
+import type { MessageSocket } from "../shared/socket-server.js";
 
 type Listener = (params: any, sessionId?: string) => void;
-type PendingCommand = { resolve: (value: any) => void; reject: (error: Error) => void; timer: NodeJS.Timeout };
+type ConnectOptions = { timeoutMs?: number; closedMessage?: string };
+type PendingCommand = { resolve: (value: any) => void; reject: (error: Error) => void; timer: NodeJS.Timeout; sessionId?: string };
 
 const COMMAND_TIMEOUT_MS = 20_000;
 
@@ -11,28 +13,30 @@ export class CdpClient {
   private listeners = new Map<string, Set<Listener>>();
   closed = false;
 
-  private constructor(private socket: WebSocket) {
+  constructor(private socket: MessageSocket, private closedMessage?: string) {
     socket.addEventListener("message", (event) => this.receive(JSON.parse(String(event.data))));
     socket.addEventListener("close", () => this.rejectPending());
   }
 
-  static connect(url: string): Promise<CdpClient> {
+  static connect(url: string, { timeoutMs = COMMAND_TIMEOUT_MS, closedMessage }: ConnectOptions = {}): Promise<CdpClient> {
     return new Promise((resolve, reject) => {
       const socket = new WebSocket(url);
-      socket.addEventListener("open", () => resolve(new CdpClient(socket)), { once: true });
+      const timer = setTimeout(() => socket.close(), timeoutMs);
+      socket.addEventListener("open", () => resolve(new CdpClient(socket, closedMessage)), { once: true });
+      for (const event of ["open", "error"]) socket.addEventListener(event, () => clearTimeout(timer), { once: true });
       socket.addEventListener("error", () => reject(new Error("Cannot connect to the browser")), { once: true });
     });
   }
 
   send(method: string, params: object = {}, sessionId?: string, timeoutMs = COMMAND_TIMEOUT_MS): Promise<any> {
-    if (this.closed) return Promise.reject(new BrowserClosed());
+    if (this.closed) return Promise.reject(new BrowserClosed(this.closedMessage));
     const id = ++this.nextId;
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new Error(`${method} did not respond within ${timeoutMs} ms`));
+        reject(new NoResponse(`${method} did not respond within ${timeoutMs} ms`));
       }, timeoutMs);
-      this.pending.set(id, { resolve, reject, timer });
+      this.pending.set(id, { resolve, reject, timer, sessionId });
       this.socket.send(JSON.stringify({ id, method, params, sessionId }));
     });
   }
@@ -45,6 +49,15 @@ export class CdpClient {
 
   close(): void {
     this.socket.close();
+  }
+
+  rejectSession(sessionId: string, error: Error): void {
+    for (const [id, command] of this.pending) {
+      if (command.sessionId !== sessionId) continue;
+      clearTimeout(command.timer);
+      this.pending.delete(id);
+      command.reject(error);
+    }
   }
 
   private receive(message: any): void {
@@ -64,7 +77,7 @@ export class CdpClient {
     this.closed = true;
     for (const { reject, timer } of this.pending.values()) {
       clearTimeout(timer);
-      reject(new BrowserClosed());
+      reject(new BrowserClosed(this.closedMessage));
     }
     this.pending.clear();
   }

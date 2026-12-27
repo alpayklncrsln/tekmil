@@ -1,15 +1,21 @@
 import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { BrowserOptions, BrowserSelection } from "../browser/browser-choice.js";
-import { browserSelectionSchema } from "../config/settings.js";
-import type { RunRegistry } from "../timeline/run-registry.js";
+import type { BrowserOptions } from "../browser/browser-choice.js";
+import type { Run, RunRegistry } from "../timeline/run-registry.js";
+import { describeTabs } from "../timeline/run-tab.js";
+import type { Language } from "../timeline/step-label.js";
 import type { TimelineTool } from "./timeline-tools.js";
 
 const HOST = "127.0.0.1";
 const MAX_BODY_LENGTH = 1_000_000;
+const CLOSED_AFTER_MS = 90_000;
 
-export type BrowserMenu = { describe(): Promise<BrowserOptions>; select(name: BrowserSelection): Promise<void> };
+export type BrowserMenu = { describe(): Promise<BrowserOptions>; select(name: string): Promise<void>; canShow(session?: string): boolean; show(session?: string): Promise<void> };
+
+export type PictureSwitch = { describe(): boolean | undefined; select(isWanted: boolean): void };
+
+export type WatchOptions = { language: Language; noteViewer(): void };
 
 export type WatchPages = { watch: string; timeline: string };
 
@@ -24,9 +30,14 @@ async function readJson(request: IncomingMessage): Promise<any> {
 
 export class WatchServer {
   private address?: Promise<string>;
+  private seenAt?: number;
   private root = `/${randomBytes(16).toString("hex")}/`;
 
-  constructor(private pages: WatchPages, private runs: RunRegistry, private tools: TimelineTool[], private menu: BrowserMenu) {}
+  constructor(private pages: WatchPages, private runs: RunRegistry, private tools: TimelineTool[], private menu: BrowserMenu, private pictures: PictureSwitch, private options: WatchOptions) {}
+
+  get isOpen(): boolean {
+    return this.seenAt !== undefined && Date.now() - this.seenAt < CLOSED_AFTER_MS;
+  }
 
   start(): Promise<string> {
     this.address ??= this.listen();
@@ -53,22 +64,35 @@ export class WatchServer {
       response.writeHead(404).end();
       return;
     }
+    const wanted = this.findRun(request.url);
     switch (`${request.method} ${request.url.slice(this.root.length).split("?")[0]}`) {
       case "GET ": return void sendHtml(this.pages.watch);
       case "GET timeline": return void sendHtml(this.pages.timeline);
-      case "GET run": return void sendJson(this.describeRun());
+      case "GET run":
+        this.seenAt = Date.now();
+        this.options.noteViewer();
+        return void sendJson(this.describeRun(wanted));
       case "GET browser": return void sendJson(await this.menu.describe());
       case "POST browser":
-        await this.menu.select(browserSelectionSchema.parse(await readJson(request)));
+        await this.menu.select(String(await readJson(request)));
         return void sendJson(await this.menu.describe());
+      case "POST show": return void sendJson((await this.menu.show(wanted?.session)) ?? {});
+      case "POST pictures":
+        this.pictures.select((await readJson(request)) === true);
+        return void sendJson({});
       case "POST call": return void sendJson(await this.call(await readJson(request)));
       default: response.writeHead(404).end();
     }
   }
 
-  private describeRun(): object {
-    const run = this.runs.latest;
-    return run ? { id: run.id, steps: run.steps, result: run.result } : {};
+  private findRun(url: string): Run | undefined {
+    const id = Number(new URL(url, `http://${HOST}`).searchParams.get("run"));
+    return this.runs.get(id) ?? this.runs.latest;
+  }
+
+  private describeRun(run?: Run): object {
+    const pictures = this.pictures.describe();
+    return run ? { id: run.id, steps: run.steps, result: run.result, canShow: this.menu.canShow(run.session), pictures, isPast: run !== this.runs.latest && Boolean(run.result), tabs: describeTabs(this.runs.runs, this.options.language) } : { pictures };
   }
 
   private call({ name, arguments: input }: { name: string; arguments: unknown }): Promise<object> {

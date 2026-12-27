@@ -2,6 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Settings } from "../config/settings.js";
+import { toResolverRules } from "../shared/host-rules.js";
 import { poll } from "../shared/time.js";
 import { CdpClient } from "./cdp-client.js";
 import { resolveExecutable } from "./browser-choice.js";
@@ -11,8 +12,10 @@ import { Session } from "./session.js";
 const LAUNCH_TIMEOUT_MS = 15_000;
 const EXIT_TIMEOUT_MS = 3_000;
 const PROCESS_POLL_MS = 50;
+const HIDDEN_POSITION = -32_000;
 
-function launchArguments({ headless, windowWidth, windowHeight, extraArguments }: Settings["browser"], profilePath: string): string[] {
+function launchArguments({ browser, network }: Settings, profilePath: string, isHidden: boolean): string[] {
+  const { headless, windowWidth, windowHeight, extraArguments } = browser;
   return [
     "--remote-debugging-port=0",
     `--user-data-dir=${profilePath}`,
@@ -23,7 +26,9 @@ function launchArguments({ headless, windowWidth, windowHeight, extraArguments }
     "--disable-background-timer-throttling",
     "--disable-backgrounding-occluded-windows",
     "--disable-renderer-backgrounding",
+    ...(network.allowedHosts.length ? [`--host-resolver-rules=${toResolverRules(network.allowedHosts)}`] : []),
     ...(headless ? ["--headless=new"] : []),
+    ...(isHidden ? [`--window-position=${HIDDEN_POSITION},${HIDDEN_POSITION}`] : []),
     ...extraArguments,
   ];
 }
@@ -42,10 +47,10 @@ export class Browser {
     private settings: Settings,
   ) {}
 
-  static async launch(settings: Settings): Promise<Browser> {
+  static async launch(settings: Settings, isHidden = false): Promise<Browser> {
     const executable = await resolveExecutable(settings.browser);
     const profilePath = await createProfile();
-    const process = spawn(executable, launchArguments(settings.browser, profilePath), { stdio: "ignore" });
+    const process = spawn(executable, launchArguments(settings, profilePath, isHidden), { stdio: "ignore" });
     let launchError: Error | undefined;
     process.once("error", (error) => { launchError = error; });
     try {

@@ -15,5 +15,9 @@ process.stdin.once("end", stop);
 process.stdin.once("close", stop);
 process.once("SIGINT", stop);
 process.once("SIGTERM", stop);
+process.once("uncaughtException", (error) => {
+  console.error(error);
+  shutdown ??= sessions.close().finally(() => process.exit(1));
+});
 
 await createServer(sessions, settings).connect(new StdioServerTransport());

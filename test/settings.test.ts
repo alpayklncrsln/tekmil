@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { after, before, test } from "node:test";
 import { Browser } from "../src/browser/browser.js";
 import { matchDefaultBrowser, type InstalledBrowser } from "../src/browser/installed-browsers.js";
-import { loadSettings, saveBrowserSelection, settingsSchema } from "../src/config/settings.js";
+import { loadSettings, saveBrowserSettings, settingsSchema } from "../src/config/settings.js";
 import type { Step } from "../src/tasks/steps.js";
 import { runTask } from "../src/tasks/task-runner.js";
 import { startFixtureSite, type FixtureSite } from "./support/fixture-site.js";
@@ -109,7 +109,7 @@ test("element timeout is configurable", async () => {
 test("remembers the chosen browser and keeps the other settings", async () => {
   const path = join(directory, "choice.json");
   await writeFile(path, JSON.stringify({ browser: { executablePath: "C:/old.exe", headless: false }, report: { viewMaxLength: 500 } }));
-  await saveBrowserSelection("edge", path);
+  await saveBrowserSettings({ name: "edge", executablePath: "" }, path);
   const { browser: chosen, report } = await loadSettings(path);
   assert.deepEqual([chosen.name, chosen.executablePath, chosen.headless, report.viewMaxLength], ["edge", "", false, 500]);
 });

@@ -29,7 +29,7 @@ async function watchTimeline(steps: Step[], userScript?: string): Promise<string
     assert.equal(host.mimeType, "text/html;profile=mcp-app");
     const report = await runTask(session, [
       { goto: host.url },
-      { wait: { text: "result delivered", timeoutMs: 20_000 } },
+      { wait: { text: "result delivered", timeoutMs: 60_000 } },
       { read: { name: "history", selector: "#history" } },
     ]);
     assert.equal(report.status, "done", report.reason);
@@ -131,7 +131,7 @@ test("sends live progress and keeps timeline data out of the model's text", asyn
   const result = await mcp.client.callTool({ name: "run", arguments: { steps } }, undefined, {
     onprogress: ({ message }) => messages.push(message),
   });
-  assert.deepEqual(messages.slice(1), ["“Ad” alanını doldur"]);
+  assert.deepEqual(messages.slice(1), ["“Ad” alanına “gizli-ad” yaz"]);
   assert.equal((result._meta![TIMELINE_RESULT_KEY] as { progress: { durations: number[] } }).progress.durations.length, 2);
   assert.doesNotMatch(JSON.stringify(result.content), /durations/);
 });

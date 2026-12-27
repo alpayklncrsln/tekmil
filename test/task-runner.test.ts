@@ -40,8 +40,13 @@ test("fills a form in a single task", async () => {
   const { message, ...values } = JSON.parse(report.data!.submitted as string);
   assert.deepEqual(values, { name: "Işıl Çağ", email: "", topic: "return", consent: "on" });
   assert.match(message, /^iki\r?\nsatır$/);
-  assert.ok(report.changes!.includes("Teşekkürler"));
+  assert.equal(report.changes, undefined);
   assert.equal(report.view, undefined);
+});
+
+test("lists what the last action changed when the job does not end with an answer", async () => {
+  const report = await runTask(session, [{ goto: `${site.url}/form` }, { type: { field: "Ad", text: "Ali" } }, { type: { field: "Mesaj", text: "x" } }, { select: { field: "Konu", option: "İade" } }, { tick: { field: "Onaylıyorum" } }, { click: { button: "gönder" } }, { wait: { text: "Teşekkürler" } }]);
+  assert.ok(report.changes?.includes("Teşekkürler"), JSON.stringify(report));
 });
 
 test("moves across pages and reads data", async () => {
@@ -136,12 +141,13 @@ test("types dates, reports truncated values and clears fields", async () => {
   assert.equal(report.status, "done", report.reason);
   assert.match(report.notes![0], /"abc"/);
   assert.match((await viewPage(session)).view!, /\[field: Tarih = "2026-12-26"\]/);
-  await runTask(session, [{ type: { field: "Kısa", text: "" } }]);
+  await runTask(session, [{ type: { field: "Kısa", clear: true } }]);
   assert.match((await viewPage(session)).view!, /\[field: Kısa\]/);
 });
 
-test("reports a new tab", async () => {
-  const report = await runOnTrickyPage({ click: { link: "Yeni sekme" } });
+test("follows a link that opens a new tab", async () => {
+  const report = await runOnTrickyPage({ click: { link: "Yeni sekme" } }, { wait: { text: "Sipariş alındı" } });
+  assert.equal(report.status, "done", report.reason);
   assert.match(report.notes![0], /new tab/i);
 });
 

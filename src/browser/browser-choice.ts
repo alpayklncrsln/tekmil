@@ -3,7 +3,7 @@ import { findDefaultBrowser, findInstalledBrowsers, type BrowserName } from "./i
 
 export type BrowserSelection = BrowserName | "default";
 
-export type BrowserOptions = { selected: BrowserSelection | "custom"; defaultTitle?: string; browsers: { name: BrowserName; title: string }[] };
+export type BrowserOptions = { selected: string; defaultTitle?: string; browsers: { name: BrowserName; title: string }[]; profiles?: { name: string; title: string }[] };
 
 export async function resolveExecutable({ executablePath, name }: Settings["browser"]): Promise<string> {
   if (executablePath) return executablePath;
@@ -15,7 +15,8 @@ export async function resolveExecutable({ executablePath, name }: Settings["brow
   throw new Error(`${problem}. Ask the user which one to use and pass it to \`watch\` as \`browser\`: ${browsers.map((browser) => browser.name).join(", ")}`);
 }
 
-export async function describeBrowserOptions({ executablePath, name }: Settings["browser"]): Promise<BrowserOptions> {
+export async function describeBrowserOptions({ executablePath, connect, name }: Settings["browser"]): Promise<BrowserOptions> {
+  if (connect) return { selected: "custom", browsers: [] };
   const browsers = findInstalledBrowsers();
   return {
     selected: executablePath ? "custom" : name,

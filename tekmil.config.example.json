@@ -2,42 +2,104 @@
   "browser": {
     "name": "default",
     "executablePath": "",
+    "connect": "",
+    "profile": "",
+    "watchIn": "ask",
+    "userDataDirectory": "",
     "headless": true,
     "windowWidth": 1280,
     "windowHeight": 900,
     "extraArguments": []
   },
+  "screens": {
+    "phone": { "width": 390, "height": 844, "touch": true },
+    "tablet": { "width": 820, "height": 1180, "touch": true }
+  },
   "network": {
     "blockedResources": [],
-    "blockedUrls": []
+    "allowedHosts": [],
+    "blockedUrls": [],
+    "slow": {
+      "latencyMs": 400,
+      "kilobytesPerSecond": 50
+    }
   },
   "timing": {
     "navigationTimeoutMs": 15000,
     "elementTimeoutMs": 5000,
+    "missingStableMs": 2000,
     "waitTimeoutMs": 10000,
     "pollIntervalMs": 100,
     "settleMs": 100,
-    "viewStableMs": 300,
+    "loadGraceMs": 1000,
+    "viewStableMs": 500,
+    "answerStableMs": 1000,
+    "lateAnswerMs": 1000,
     "viewTimeoutMs": 3000
   },
   "behavior": {
     "nameMatching": "exact",
-    "confirmDialogs": "dismiss"
+    "newTabs": "follow",
+    "confirmDialogs": "dismiss",
+    "allowScripts": true
   },
   "report": {
     "view": "onFailure",
     "viewMaxLength": 6000,
-    "maxChangedLines": 6
+    "maxChangedLines": 6,
+    "maxFailedAttempts": 20
+  },
+  "errors": {
+    "enabled": true,
+    "maxReported": 5,
+    "maxTextLength": 200,
+    "pendingRequestWaitMs": 1000
+  },
+  "parallel": {
+    "maxSessions": 5,
+    "pages": 4
+  },
+  "files": {
+    "uploadDirectory": "",
+    "downloadDirectory": "",
+    "downloadTimeoutMs": 60000
+  },
+  "data": {
+    "directory": ""
+  },
+  "logins": {
+    "directory": ""
+  },
+  "references": {
+    "crossrefUrl": "https://api.crossref.org"
+  },
+  "reports": {
+    "directory": ""
+  },
+  "recording": {
+    "maxWidth": 960,
+    "quality": 60,
+    "maxTotalMegabytes": 8,
+    "maxAttempts": 3
+  },
+  "visual": {
+    "directory": "",
+    "tolerance": 0.001
+  },
+  "jobs": {
+    "directory": ""
   },
   "timeline": {
     "enabled": true,
     "language": "tr",
+    "pictures": "asked",
     "frameIntervalMs": 300,
     "frameQuality": 60
   },
   "control": {
     "watchedStepDelayMs": 1500,
     "viewerTimeoutMs": 15000,
-    "responseTimeoutMs": 600000
+    "responseTimeoutMs": 600000,
+    "handBackMs": 4000
   }
 }

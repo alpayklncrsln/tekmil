@@ -17,7 +17,7 @@ For an English live view:
 | `browser.name` | `"default"` | Which Chromium-based browser is used, such as `"chrome"` or `"edge"` |
 | `browser.headless` | `true` | `false` opens a visible browser window |
 | `browser.watchIn` | `"ask"` | Where you watch: `"browser"`, `"panel"`, `"both"` or `"ask"` |
-| `browser.connect` | `""` | `"extension"` uses your own Chrome; read the risk in [Installation](Installation#english) first |
+| `browser.connect` | `""` | `"extension"` uses your own Chrome; read the risk in [Installation](https://github.com/alpayklncrsln/tekmil/wiki/Installation#english) first |
 | `network.allowedHosts` | `[]` | When filled in, the browser only reaches these sites |
 | `behavior.confirmDialogs` | `"dismiss"` | Confirmation windows are declined unless a step accepts them |
 | `behavior.allowScripts` | `true` | `false` turns off the read-only `script` step |
@@ -45,7 +45,7 @@ Tekmil ayar dosyası olmadan da çalışır. Bir şeyi değiştirmek için yaln�
 | `browser.name` | `"default"` | Kullanılacak Chromium tabanlı tarayıcı, örneğin `"chrome"` ya da `"edge"` |
 | `browser.headless` | `true` | `false` yazılırsa tarayıcı penceresi görünür |
 | `browser.watchIn` | `"ask"` | Nereden izleyeceğin: `"browser"`, `"panel"`, `"both"` ya da her seferinde sor (`"ask"`) |
-| `browser.connect` | `""` | `"extension"` kendi Chrome'unu kullanır; önce [Kurulum](Installation#türkçe) sayfasındaki riski oku |
+| `browser.connect` | `""` | `"extension"` kendi Chrome'unu kullanır; önce [Kurulum](https://github.com/alpayklncrsln/tekmil/wiki/Installation#türkçe) sayfasındaki riski oku |
 | `network.allowedHosts` | `[]` | Doluysa tarayıcı yalnızca bu sitelere çıkar |
 | `behavior.confirmDialogs` | `"dismiss"` | Bir adım kabul etmedikçe onay pencereleri reddedilir |
 | `behavior.allowScripts` | `true` | `false`, yalnızca okuyan `script` adımını kapatır |

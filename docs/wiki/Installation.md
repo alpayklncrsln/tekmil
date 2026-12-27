@@ -25,7 +25,7 @@ Add it to the MCP settings of your AI tool. Write the full path of the folder in
 
 Restart the AI tool, then ask for a job in plain words: *"Open example.com with Tekmil and tell me the heading."*
 
-The live view is in Turkish by default. For English, see [Settings](Settings#english).
+The live view is in Turkish by default. For English, see [Settings](https://github.com/alpayklncrsln/tekmil/wiki/Settings#english).
 
 ### Connect your own Chrome (experimental)
 

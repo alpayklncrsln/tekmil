@@ -1,0 +1,31 @@
+[
+  {
+    "screen": "phone"
+  },
+  {
+    "goto": "https://altintime.com/"
+  },
+  {
+    "expect": {
+      "text": "Altın gününüzü kolayca yönetin"
+    }
+  },
+  {
+    "script": {
+      "name": "tasma",
+      "code": "const extra = document.documentElement.scrollWidth - innerWidth; if (extra > 1) throw new Error('Sayfa telefonda ' + extra + ' piksel taşıyor'); return 'Telefonda yana taşma yok'"
+    }
+  },
+  {
+    "click": {
+      "link": "Hızlı kura çek"
+    }
+  },
+  {
+    "wait": {
+      "element": {
+        "field": "Katılımcılar"
+      }
+    }
+  }
+]

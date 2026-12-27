@@ -28,6 +28,7 @@ const END_OF_LIST_MS = 3_000;
 const END_OF_LOCAL_LIST_MS = 1_000;
 const END_WITHOUT_REQUEST_MS = 1_500;
 const REDRAW_POLL_MS = 25;
+const MAX_SCROLL_RETRIES = 2;
 const PAGE_NUMBER = /^\d{1,4}$/;
 
 const isSame = (first: Row[], second: Row[]) => JSON.stringify(first) === JSON.stringify(second);
@@ -129,13 +130,21 @@ export async function collectRows(session: Session, input: CollectInput, context
     await control.rest(isLocal() ? 0 : Math.max(0, pause - (Date.now() - askedAt)));
     askedAt = Date.now();
     sentForPage = session.errors.sentRequests;
+    const unansweredBefore = session.errors.unansweredRequests;
     await performNested(session, next === "scroll" ? { scroll: keepsOnlyVisible ? "down" : "bottom" } : { click: target as Exclude<typeof target, "scroll" | undefined> }, context, perform);
     const previous = shown;
-    const latest = await awaitNewRows(previous);
+    let latest = await awaitNewRows(previous);
+    const isUnanswered = () => next === "scroll" && latest.length > 0 && isSame(previous, latest) && session.errors.unansweredRequests > unansweredBefore;
+    for (let retry = 0; retry < MAX_SCROLL_RETRIES && isUnanswered(); retry++) {
+      await performNested(session, { scroll: "up" }, context, perform);
+      await performNested(session, { scroll: keepsOnlyVisible ? "down" : "bottom" }, context, perform);
+      latest = await awaitNewRows(previous);
+    }
     const hasMore = latest.length > 0 && !isSame(previous, latest);
     if (hasMore) asksOnEveryPage &&= session.errors.sentRequests > sentForPage;
     if (!hasMore) {
       if (!latest.length) ending = " (stopped: the list could not be found any more, so rows may be missing)";
+      else if (isUnanswered()) ending = " (stopped: the site did not answer when more rows were asked for, so rows may be missing)";
       else if (next !== "scroll") ending = " (stopped: the next page showed no new rows)";
       break;
     }

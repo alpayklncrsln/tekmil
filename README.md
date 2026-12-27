@@ -175,7 +175,23 @@ Token'da berabere. Paneldeki "Tekmil'siz" sayısı bu işte yaklaşık yüzde 41
 - Yalnızca Claude modelleri denendi. Başka modeller için bir şey söyleyemem.
 - Deneme siteleri henüz bu depoda değil. Aynı ölçümü birebir tekrarlamak şimdilik mümkün değil.
 
-Tekmil'in kendi kodunu denetleyen 285 otomatik test var. `npm test` ile çalıştırabilirsin.
+Tekmil'in kendi kodunu denetleyen 323 otomatik test var. `npm test` ile çalıştırabilirsin.
+
+### Kararlılık ölçümü
+
+`npm run stability` 12 zor sayfa kalıbını altı koşulda onar kez dener. Kalıplar arasında sonsuz kaydırma, geç gelen çerez bildirimi, onay pencereleri, adsız düğmeler ve sürekli yenilenen satırlar var. Koşul başına 120 deneme:
+
+| Koşul | Doğru | Yapamadığını söyledi | Yanlış |
+| --- | --- | --- | --- |
+| Normal | 120 | 0 | 0 |
+| Yavaş yanıt | 120 | 0 | 0 |
+| Kopan bağlantı | 118 | 2 | 0 |
+| Boş yanıt | 92 | 28 | 0 |
+| "Çok sık istek" hatası | 91 | 29 | 0 |
+| Yarıda kesilen yanıt | 82 | 38 | 0 |
+
+- "Yapamadığını söyledi": iş durdu ya da rapor eksik kaldığını yazdı. Bu koşullarda site isteğe bilerek yanıt vermiyor.
+- Ölçüm yerel bir deneme sitesinde, yapay zekâ olmadan yapılır. Gerçek sitelerde sıfır hata anlamına gelmez.
 
 ## Sen de dene, sonucunu paylaş
 

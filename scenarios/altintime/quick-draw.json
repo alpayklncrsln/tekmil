@@ -1,0 +1,67 @@
+[
+  {
+    "goto": "https://altintime.com/quick-lottery"
+  },
+  {
+    "wait": {
+      "element": {
+        "field": "Katılımcılar"
+      }
+    }
+  },
+  {
+    "type": {
+      "field": "Grup adı (isteğe bağlı)",
+      "text": "Deneme Günü"
+    }
+  },
+  {
+    "type": {
+      "field": "Katılımcılar",
+      "text": "Ayşe, Fatma, Zeynep, Elif, Gülşen, İnci"
+    }
+  },
+  {
+    "expect": {
+      "text": "6/50"
+    }
+  },
+  {
+    "select": {
+      "field": "Sıklık",
+      "option": "Aylık"
+    }
+  },
+  {
+    "click": {
+      "button": "Kura Çek"
+    }
+  },
+  {
+    "wait": {
+      "text": "Kura Sonuçları"
+    }
+  },
+  {
+    "script": {
+      "name": "ilk_kura",
+      "code": "const names = [\"Ayşe\", \"Fatma\", \"Zeynep\", \"Elif\", \"Gülşen\", \"İnci\"]; const text = document.querySelector('main, body').innerText.split('Kura Sonuçları')[1] ?? ''; const lines = text.split('\\n').map((line) => line.trim()); const counts = names.map((name) => lines.filter((line) => line === name).length); if (counts.some((count) => count !== 1)) throw new Error('Her isim bir kez olmalı: ' + JSON.stringify(counts)); return 'Her isim tam bir kez: ' + lines.filter((line) => names.includes(line)).join(', ')"
+    }
+  },
+  {
+    "click": {
+      "button": "Kurayı yeniden çek"
+    }
+  },
+  {
+    "wait": {
+      "stableMs": 1500
+    }
+  },
+  {
+    "script": {
+      "name": "ikinci_kura",
+      "code": "const names = [\"Ayşe\", \"Fatma\", \"Zeynep\", \"Elif\", \"Gülşen\", \"İnci\"]; const text = document.querySelector('main, body').innerText.split('Kura Sonuçları')[1] ?? ''; const lines = text.split('\\n').map((line) => line.trim()); const counts = names.map((name) => lines.filter((line) => line === name).length); if (counts.some((count) => count !== 1)) throw new Error('Her isim bir kez olmalı: ' + JSON.stringify(counts)); return 'Her isim tam bir kez: ' + lines.filter((line) => names.includes(line)).join(', ')"
+    }
+  }
+]

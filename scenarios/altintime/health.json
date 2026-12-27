@@ -1,0 +1,17 @@
+[
+  {
+    "goto": "https://altintime.com/"
+  },
+  {
+    "check": "accessibility"
+  },
+  {
+    "links": {}
+  },
+  {
+    "goto": "https://altintime.com/quick-lottery"
+  },
+  {
+    "check": "speed"
+  }
+]

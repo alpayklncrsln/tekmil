@@ -1,0 +1,67 @@
+[
+  {
+    "goto": "https://altintime.com/quick-lottery"
+  },
+  {
+    "wait": {
+      "element": {
+        "field": "Katılımcılar"
+      }
+    }
+  },
+  {
+    "type": {
+      "field": "Katılımcılar",
+      "text": "Ayşe, Fatma, Ayşe, Elif"
+    }
+  },
+  {
+    "expect": {
+      "text": "birden fazla yazılmış"
+    }
+  },
+  {
+    "type": {
+      "field": "Katılımcılar",
+      "text": "Ayşe, Fatma, Zeynep, Elif",
+      "clear": true
+    }
+  },
+  {
+    "type": {
+      "field": "İlk tur tarihi",
+      "text": "2027-01-31"
+    }
+  },
+  {
+    "select": {
+      "field": "Sıklık",
+      "option": "Aylık"
+    }
+  },
+  {
+    "click": {
+      "button": "Kura Çek"
+    }
+  },
+  {
+    "expect": {
+      "text": "31 Ocak 2027"
+    }
+  },
+  {
+    "expect": {
+      "text": "28 Şubat 2027"
+    }
+  },
+  {
+    "expect": {
+      "text": "31 Mart 2027"
+    }
+  },
+  {
+    "expect": {
+      "text": "30 Nisan 2027"
+    }
+  }
+]

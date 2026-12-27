@@ -1,0 +1,38 @@
+[
+  {
+    "goto": "https://altintime.com/sss"
+  },
+  {
+    "wait": {
+      "stableMs": 1000
+    }
+  },
+  {
+    "repeat": {
+      "values": [
+        "Altın günü nedir?",
+        "AltınTime ücretli mi?",
+        "Kura nasıl çekiliyor?",
+        "Hesabımı silebilir miyim?"
+      ],
+      "steps": [
+        {
+          "click": {
+            "button": "{{value}}"
+          }
+        },
+        {
+          "wait": {
+            "stableMs": 500
+          }
+        },
+        {
+          "script": {
+            "name": "cevap",
+            "code": "const button = [...document.querySelectorAll('button')].find((item) => item.innerText.trim() === '{{value}}'); if (button?.getAttribute('aria-expanded') === 'false') throw new Error('Cevap açılmadı'); return button?.getAttribute('aria-expanded') ?? 'durum bilgisi yok'"
+          }
+        }
+      ]
+    }
+  }
+]

@@ -7,7 +7,7 @@ export type ErrorOrigin = { step?: number; attempt?: number };
 
 export type PageError = ErrorOrigin & { text: string; frames: CodeFrame[]; body?: string; exceptionId?: number };
 
-type TrackedRequest = { label: string; type: string; sentAt: number; origin: ErrorOrigin; frames: CodeFrame[]; error?: PageError };
+type TrackedRequest = { label: string; type: string; sentAt: number; origin: ErrorOrigin; frames: CodeFrame[]; error?: PageError; mayBeEmpty?: boolean };
 
 const REPORTED_CONSOLE_TYPES = ["error", "assert"];
 const AWAITED_REQUEST_TYPES = ["Fetch", "XHR"];
@@ -49,6 +49,7 @@ export class ErrorMonitor {
   private requests = new Map<string, TrackedRequest>();
   private pendingBodies = 0;
   private sent = 0;
+  private unanswered = 0;
   private prepared: ErrorOrigin = {};
   private acting: ErrorOrigin = {};
 
@@ -79,6 +80,10 @@ export class ErrorMonitor {
 
   get sentRequests(): number {
     return this.sent;
+  }
+
+  get unansweredRequests(): number {
+    return this.unanswered;
   }
 
   isAwaitingAnswer(longestMs: number): boolean {
@@ -138,11 +143,18 @@ export class ErrorMonitor {
     });
     this.target.on("Network.responseReceived", ({ requestId, response }) => {
       const request = this.requests.get(requestId);
-      if (request && response.status >= 400) request.error = this.addRequestError(request, `returned ${response.status}`);
+      if (!request) return;
+      request.mayBeEmpty = response.status === 200 && request.label.startsWith("GET ");
+      if (response.status >= 400) request.error = this.addRequestError(request, `returned ${response.status}`);
+    });
+    this.target.on("Network.dataReceived", ({ requestId, dataLength }) => {
+      const request = this.requests.get(requestId);
+      if (request && dataLength) request.mayBeEmpty = false;
     });
     this.target.on("Network.loadingFinished", ({ requestId }) => {
-      const error = this.requests.get(requestId)?.error;
+      const { error, mayBeEmpty, type } = this.requests.get(requestId) ?? {};
       this.requests.delete(requestId);
+      if (mayBeEmpty && AWAITED_REQUEST_TYPES.includes(type!)) this.unanswered++;
       if (error) this.readBody(requestId, error);
     });
     this.target.on("Network.loadingFailed", ({ requestId, errorText, canceled, blockedReason, corsErrorStatus }) => {
@@ -153,7 +165,8 @@ export class ErrorMonitor {
     });
   }
 
-  private addRequestError({ label, origin, frames }: TrackedRequest, outcome: string): PageError {
+  private addRequestError({ label, type, origin, frames }: TrackedRequest, outcome: string): PageError {
+    if (AWAITED_REQUEST_TYPES.includes(type)) this.unanswered++;
     return this.add({ text: `${label} ${outcome}`, frames, ...origin });
   }
 

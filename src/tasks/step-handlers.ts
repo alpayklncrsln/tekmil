@@ -37,6 +37,7 @@ const LOOKUP_PROBLEMS: Record<Exclude<Lookup["status"], "found">, string> = {
 
 const ASKS_BACK = /\?[\s\S]*\[button: [^\]]+\][\s\S]*\[button: /;
 const OPTION_TIMEOUT_MS = 1_500;
+const TICK_ATTEMPTS = 3;
 const MAX_SCRIPT_RESULT = 3_000;
 
 const TEXT_MATCH_QUIET_MS = 600;
@@ -78,6 +79,7 @@ async function findPoint(session: Session, target: Target): Promise<{ x: number;
 }
 
 async function clickTarget(session: Session, target: Target): Promise<string[]> {
+  if (target.nth !== undefined) await awaitAnswers(session);
   const deadline = Date.now() + session.settings.timing.elementTimeoutMs;
   for (;;) {
     const { x, y, aim, emptyFields = [] } = await locate(session, target, (wanted) => session.callPage("aimClick", wanted));
@@ -171,14 +173,21 @@ const handlers: StepHandlers = {
 
   async tick(session, { on = true, ...target }) {
     const wanted = on ? "checked" : "unchecked";
-    await findPoint(session, target);
-    const state = await session.callPage("fieldContent", target);
-    if (state === wanted) return;
-    if (state !== "checked" && state !== "unchecked") throw new StepError(`Field "${target.field}" cannot be ticked`);
-    await clickTarget(session, target);
-    const { elementTimeoutMs: timeoutMs, pollIntervalMs: intervalMs } = session.settings.timing;
-    const reached = await poll(() => session.callPage("fieldContent", target), { until: (content) => content === wanted, timeoutMs, intervalMs });
-    if (reached !== wanted) throw new StepError(`Field "${target.field}" stayed ${state}`);
+    await awaitAnswers(session);
+    const { elementTimeoutMs: timeoutMs, pollIntervalMs: intervalMs, missingStableMs } = session.settings.timing;
+    const readState = () => session.callPage("fieldContent", target);
+    for (let attempt = 0; attempt < TICK_ATTEMPTS; attempt++) {
+      await findPoint(session, target);
+      const state = await poll(readState, { until: (content) => content !== null, timeoutMs, intervalMs });
+      if (state === wanted) return;
+      if (state !== "checked" && state !== "unchecked") throw new StepError(`Field "${target.field}" cannot be ticked`);
+      await clickTarget(session, target);
+      const quietFor = watchQuiet(session);
+      const check = async () => ({ isReached: await readState() === wanted, isQuiet: await quietFor() >= missingStableMs });
+      const { isReached } = await poll(check, { until: ({ isReached, isQuiet }) => isReached || isQuiet, timeoutMs, intervalMs });
+      if (isReached) return;
+    }
+    throw new StepError(`Field "${target.field}" stayed ${on ? "unchecked" : "checked"}`);
   },
 
   async hover(session, target) {

@@ -25,6 +25,8 @@ const PAGES: Record<string, string> = {
   "/searching": `<label><input type="checkbox">A</label> <span id="state">Seferler aranıyor…</span><script>setTimeout(() => state.textContent = "Sefer 08:30", 1200)</script>`,
   "/late-list": `<div id="list"></div><button onclick="fetch('/slow').then(() => list.textContent = 'Geldi')">Getir</button>`,
   "/slow": "",
+  "/stale-boxes": `<div id="rows"><label><input type="checkbox">Eski</label> <button onclick="state.textContent='eski'">Seç</button></div><button onclick="fetch('/slow').then(() => rows.innerHTML = '<label><input type=checkbox>Yeni</label> <button onclick=&quot;state.textContent=\\'yeni\\'&quot;>Seç</button>')">Sayfa 2</button><p id="state"></p>`,
+  "/lost-tick": `<label><input type="checkbox" id="box">Kargo</label><script>let lost = 0; box.onclick = (event) => { if (lost++ === 0) event.preventDefault(); }</script>`,
   "/seats": `<p id="secilen"></p>${["D", "E"].map((row) => `<div style="display:flex;gap:4px"><div>${row}</div>${[1, 2, 3].map((seat) => (seat === 2 ? `<div>${seat}</div>` : `<div style="cursor:pointer" onclick="secilen.textContent='${row}${seat}'">${seat}</div>`)).join("")}<div>320 TL</div></div>`).join("")}<div style="display:flex;flex-direction:column"><div>Üst</div><div>Alt</div></div>`,
   "/far-frame": `<iframe name="kutu" style="width:600px;height:300px" srcdoc="<button onclick=&quot;this.textContent='Basıldı'&quot;>Mesafe</button><p draggable=true id=kart ondragstart=&quot;event.dataTransfer.setData('text','x')&quot;>Kart</p><div id=yer style=height:60px ondragover=&quot;event.preventDefault()&quot; ondrop=&quot;this.textContent='Bırakıldı'&quot;>Yer</div>"></iframe><div style="height:3000px"></div><button>Alt</button>`,
   "/numbers": `<table id="t"></table><p id="pager"></p><script>const show = (page) => { t.innerHTML = "<tr><th>Ad</tr>" + [1, 2].map((row) => "<tr><td>Kayıt " + page + "-" + row + "</tr>").join(""); pager.innerHTML = [1, 2, 3, 4].map((number) => "<button onclick='show(" + number + ")'>" + number + "</button>").join(""); }; show(1)</script>`,
@@ -145,6 +147,18 @@ test("checks what must be there and what must be gone only after the answer", as
   const click: Step = { click: { button: "Getir" } };
   assert.equal((await run("/late-list", [click, { expect: { text: "Geldi" } }])).status, "done");
   assert.match((await run("/late-list", [click, { expect: { absent: "Geldi" } }])).reason!, /should not be on the page/);
+});
+
+test("never acts on rows that are about to be replaced", async () => {
+  const click: Step = { click: { button: "Sayfa 2" } };
+  assert.match((await run("/stale-boxes", [click, { tick: { field: "Eski" } }])).reason!, /not found/);
+  assert.equal((await run("/stale-boxes", [click, { tick: { field: "Yeni" } }])).status, "done");
+  assert.equal((await run("/stale-boxes", [click, { click: { button: "Seç", nth: 1 } }, { read: { name: "state", selector: "#state" } }])).data!.state, "yeni");
+});
+
+test("ticks a box again when the first click was lost", async () => {
+  const { data, reason } = await run("/lost-tick", [{ tick: { field: "Kargo" } }, { script: { name: "ticked", code: "return document.querySelectorAll('input:checked').length" } }]);
+  assert.equal(String(data?.ticked), "1", reason);
 });
 
 test("says how to close what covers an element and does not repeat it in vain", async () => {

@@ -1,0 +1,47 @@
+[
+  {
+    "goto": "https://altintime.com/quick-lottery"
+  },
+  {
+    "wait": {
+      "element": {
+        "field": "Katılımcılar"
+      }
+    }
+  },
+  {
+    "type": {
+      "field": "Katılımcılar",
+      "text": "Ayşe"
+    }
+  },
+  {
+    "expect": {
+      "text": "1/50"
+    }
+  },
+  {
+    "script": {
+      "name": "tek_kisi",
+      "code": "const button = [...document.querySelectorAll('button')].find((item) => item.innerText.includes('Kura Çek')); if (!button?.disabled) throw new Error('Tek kişiyle kura çekilebiliyor'); return 'Tek kişiyle kura düğmesi kapalı'"
+    }
+  },
+  {
+    "type": {
+      "field": "Katılımcılar",
+      "text": "Kişi 1, Kişi 2, Kişi 3, Kişi 4, Kişi 5, Kişi 6, Kişi 7, Kişi 8, Kişi 9, Kişi 10, Kişi 11, Kişi 12, Kişi 13, Kişi 14, Kişi 15, Kişi 16, Kişi 17, Kişi 18, Kişi 19, Kişi 20, Kişi 21, Kişi 22, Kişi 23, Kişi 24, Kişi 25, Kişi 26, Kişi 27, Kişi 28, Kişi 29, Kişi 30, Kişi 31, Kişi 32, Kişi 33, Kişi 34, Kişi 35, Kişi 36, Kişi 37, Kişi 38, Kişi 39, Kişi 40, Kişi 41, Kişi 42, Kişi 43, Kişi 44, Kişi 45, Kişi 46, Kişi 47, Kişi 48, Kişi 49, Kişi 50, Kişi 51",
+      "clear": true
+    }
+  },
+  {
+    "wait": {
+      "stableMs": 800
+    }
+  },
+  {
+    "read": {
+      "name": "elli_bir_kisi",
+      "maxLength": 600
+    }
+  }
+]

@@ -1,4 +1,4 @@
-[English](README.md) | **Türkçe**
+[English](README.md) | **Türkçe** | [Wiki](https://github.com/alpayklncrsln/tekmil/wiki/Home#türkçe)
 
 # Tekmil
 
@@ -48,7 +48,7 @@ MCP destekleyen yapay zekâ araçlarıyla çalışır. Playwright kullanmaz, Chr
 - Sayarak artan rakamlarda sayının ara halini okuyabilir. Önemli sayılarda okumadan önce `wait` ile sonucu bekle.
 - Kendi Chrome profiline eklentiyle bağlanma özelliği henüz deneme aşamasında.
 
-Kurulum, ayarlar, örnekler ve sık sorunlar [wiki'de](https://github.com/alpayklncrsln/tekmil/wiki) anlatılıyor. Bütün adımlar [kılavuzda](docs/KILAVUZ.md), özelliklerin testleri [yol haritasında](ROADMAP.md).
+Kurulum, ayarlar, örnekler ve sık sorunlar [wiki'de](https://github.com/alpayklncrsln/tekmil/wiki/Home#türkçe) anlatılıyor. Bütün adımlar [kılavuzda](docs/KILAVUZ.md), özelliklerin testleri [yol haritasında](ROADMAP.md).
 
 ## Kurulum
 

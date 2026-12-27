@@ -1,4 +1,4 @@
-**English** | [Türkçe](README.tr.md)
+**English** | [Türkçe](README.tr.md) | [Wiki](https://github.com/alpayklncrsln/tekmil/wiki/Home#english)
 
 # Tekmil
 
@@ -48,7 +48,7 @@ It works with AI tools that support MCP. It does not use Playwright; it talks to
 - On numbers that count up it may read a value in between. Before reading an important number, `wait` for the final result.
 - Connecting to your own Chrome profile through the extension is still experimental.
 
-Setup, settings, examples and common problems are explained in the [wiki](https://github.com/alpayklncrsln/tekmil/wiki). Every single step is in the [guide](docs/KILAVUZ.md), and the features with their tests are in the [roadmap](ROADMAP.md). These two are in Turkish for now.
+Setup, settings, examples and common problems are explained in the [wiki](https://github.com/alpayklncrsln/tekmil/wiki/Home#english). Every single step is in the [guide](docs/KILAVUZ.md), and the features with their tests are in the [roadmap](ROADMAP.md). These two are in Turkish for now.
 
 ## Installation
 

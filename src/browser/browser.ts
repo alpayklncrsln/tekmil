@@ -1,4 +1,3 @@
-import { spawn, type ChildProcess } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Settings } from "../config/settings.js";
@@ -6,6 +5,7 @@ import { toResolverRules } from "../shared/host-rules.js";
 import { poll } from "../shared/time.js";
 import { CdpClient } from "./cdp-client.js";
 import { resolveExecutable } from "./browser-choice.js";
+import { BrowserProcess } from "./browser-process.js";
 import { createProfile, removeProfile } from "./profile.js";
 import { Session } from "./session.js";
 
@@ -41,7 +41,7 @@ async function readDebuggerUrl(profilePath: string): Promise<string | undefined>
 
 export class Browser {
   private constructor(
-    private process: ChildProcess,
+    private process: BrowserProcess,
     private profilePath: string,
     private client: CdpClient,
     private settings: Settings,
@@ -50,16 +50,14 @@ export class Browser {
   static async launch(settings: Settings, isHidden = false): Promise<Browser> {
     const executable = await resolveExecutable(settings.browser);
     const profilePath = await createProfile();
-    const process = spawn(executable, launchArguments(settings, profilePath, isHidden), { stdio: "ignore" });
-    let launchError: Error | undefined;
-    process.once("error", (error) => { launchError = error; });
+    const process = BrowserProcess.start(executable, launchArguments(settings, profilePath, isHidden));
     try {
       const url = await poll(() => readDebuggerUrl(profilePath), {
-        until: (value) => Boolean(value ?? launchError),
+        until: (value) => value !== undefined || process.hasFailed,
         timeoutMs: LAUNCH_TIMEOUT_MS,
         intervalMs: PROCESS_POLL_MS,
       });
-      if (!url) throw launchError ?? new Error(`Browser did not start within ${LAUNCH_TIMEOUT_MS} ms`);
+      if (!url) throw await process.describeFailure(LAUNCH_TIMEOUT_MS);
       const client = await CdpClient.connect(url);
       await client.send("Target.setDiscoverTargets", { discover: true });
       return new Browser(process, profilePath, client, settings);
@@ -80,12 +78,7 @@ export class Browser {
 
   async close(): Promise<void> {
     await this.client.send("Browser.close", {}, undefined, EXIT_TIMEOUT_MS).catch(() => {});
-    const exited = await poll(async () => this.process.exitCode !== null || this.process.signalCode !== null, {
-      until: Boolean,
-      timeoutMs: EXIT_TIMEOUT_MS,
-      intervalMs: PROCESS_POLL_MS,
-    });
-    if (!exited) this.process.kill();
+    if (!(await this.process.waitForExit(EXIT_TIMEOUT_MS))) this.process.kill();
     this.client.close();
     await removeProfile(this.profilePath);
   }

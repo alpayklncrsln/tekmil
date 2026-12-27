@@ -13,6 +13,14 @@ npm install
 npm run build
 ```
 
+With pnpm, `pnpm import` first takes the tested versions over from `package-lock.json`:
+
+```
+pnpm import
+pnpm install --frozen-lockfile
+pnpm run build
+```
+
 Add it to the MCP settings of your AI tool. Write the full path of the folder in place of `<folder>`:
 
 ```json
@@ -51,6 +59,14 @@ git clone https://github.com/alpayklncrsln/tekmil.git
 cd tekmil
 npm install
 npm run build
+```
+
+pnpm kullanıyorsan önce `pnpm import` ile denenmiş sürümleri `package-lock.json` dosyasından al:
+
+```
+pnpm import
+pnpm install --frozen-lockfile
+pnpm run build
 ```
 
 Yapay zekâ aracının MCP ayarına ekle. `<klasör>` yerine klasörün tam yolunu yaz:

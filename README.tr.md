@@ -61,6 +61,14 @@ npm install
 npm run build
 ```
 
+pnpm kullanıyorsan önce `pnpm import` ile denenmiş sürümleri `package-lock.json` dosyasından al:
+
+```
+pnpm import
+pnpm install --frozen-lockfile
+pnpm run build
+```
+
 Sonra yapay zekâ aracının MCP ayarına ekle:
 
 ```json
@@ -183,7 +191,7 @@ Token'da berabere. Paneldeki "Tekmil'siz" sayısı bu işte yaklaşık yüzde 41
 - Yalnızca Claude modelleri denendi. Başka modeller için bir şey söyleyemem.
 - Deneme siteleri henüz bu depoda değil. Aynı ölçümü birebir tekrarlamak şimdilik mümkün değil.
 
-Tekmil'in kendi kodunu denetleyen 323 otomatik test var. `npm test` ile çalıştırabilirsin.
+Tekmil'in kendi kodunu denetleyen 325 otomatik test var. `npm test` ile çalıştırabilirsin.
 
 ### Kararlılık ölçümü
 

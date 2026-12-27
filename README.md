@@ -61,6 +61,14 @@ npm install
 npm run build
 ```
 
+With pnpm, `pnpm import` first takes the tested versions over from `package-lock.json`:
+
+```
+pnpm import
+pnpm install --frozen-lockfile
+pnpm run build
+```
+
 Then add it to the MCP settings of your AI tool:
 
 ```json
@@ -109,7 +117,7 @@ The full tables and how everything was measured are in the [Turkish README](READ
 
 ### Stability
 
-323 automatic tests check Tekmil's own code. Run them with `npm test`.
+325 automatic tests check Tekmil's own code. Run them with `npm test`.
 
 `npm run stability` tries 12 difficult page patterns ten times under each of six conditions. The patterns include endless scrolling, late cookie notices, confirmation windows, unnamed buttons and rows that are redrawn all the time. There are 120 attempts per condition:
 

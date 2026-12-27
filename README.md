@@ -38,6 +38,7 @@ MCP destekleyen yapay zekâ araçlarıyla çalışır. Playwright kullanmaz, Chr
 **Sınırları**
 - Bot korumalarını ve CAPTCHA'ları aşmaya çalışmaz. Böyle bir sayfada durur ve nedenini söyler.
 - Yalnızca Chrome ve Edge gibi Chromium tabanlı tarayıcılarla çalışır. Firefox ve Safari desteklenmez.
+- Sayarak artan rakamlarda sayının ara halini okuyabilir. Önemli sayılarda okumadan önce `wait` ile sonucu bekle.
 - Kendi Chrome profiline eklentiyle bağlanma özelliği henüz deneme aşamasında.
 
 Bütün adımlar ve ayarlar [kılavuzda](docs/KILAVUZ.md), özelliklerin testleri [yol haritasında](ROADMAP.md).
@@ -197,8 +198,7 @@ Tekmil'in kendi kodunu denetleyen 323 otomatik test var. `npm test` ile çalış
 
 Tek kişinin testi yetmez. Tekmil'i kendi işinde dene ve ne çıktığını yaz. **Başarısız sonuçlar da en az başarılılar kadar işime yarıyor**, çünkü neyi düzelteceğimi onlar gösteriyor.
 
-- **[Wiki](https://github.com/alpayklncrsln/tekmil/wiki):** Test sonuçların ve karşılaştırmaların için. Yeni bir sayfa aç, aşağıdaki şablonu doldur.
-- **[Issues](https://github.com/alpayklncrsln/tekmil/issues/new/choose):** Hatalar, sorular ve öneriler için. Wiki'yi düzenleyemiyorsan sonucunu buraya da yazabilirsin.
+Sonuçlarını, hataları, soruları ve önerileri [Issues](https://github.com/alpayklncrsln/tekmil/issues/new/choose) bölümüne yazabilirsin. Test sonucu için aşağıdaki şablonu doldur.
 
 ```markdown
 ## <Ne denedin?>

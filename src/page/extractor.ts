@@ -10,6 +10,8 @@ export function createExtractor({ collapse, normalize, textOf, isVisible }: Dom,
   const MAX_SUGGESTED = 6;
   const MAX_PARTS = 12;
   const PART_LENGTH = 30;
+  const TABLE_COLUMNS = 3;
+  const MAX_TABLES = 3;
   const SHOWN_OF_ALL = /(\d[\d.,]*)\s*(?:-|–|to|ile)\s*(\d[\d.,]*)\s*(?:of|\/)\s*(\d[\d.,]*)/i;
   const OF_ALL_SHOWN = /(\d[\d.,]*)\s*(?:kayıttan|kayıt içinden|sonuçtan|üründen)\s*(\d[\d.,]*)\s*(?:-|–|ile)\s*(\d[\d.,]*)/i;
   const NEXT_NAME = /^(?:next(?: page)?|sonraki(?: sayfa)?|ileri|older|[›»>→])(?:\s*[›»>→])?$/i;
@@ -33,8 +35,10 @@ export function createExtractor({ collapse, normalize, textOf, isVisible }: Dom,
     return names;
   }
 
+  const visibleTables = () => [...document.querySelectorAll("table")].filter(isVisible);
+
   function readTable(position: number): Row[] | null {
-    const table = [...document.querySelectorAll("table")].filter(isVisible)[position - 1];
+    const table = visibleTables()[position - 1];
     if (!table) return null;
     const rows = [...table.rows].filter(isVisible);
     const header = rows.findIndex((row) => [...row.cells].every(({ localName }) => localName === "th"));
@@ -42,6 +46,18 @@ export function createExtractor({ collapse, normalize, textOf, isVisible }: Dom,
     const names = header < 0 ? Array.from({ length: width }, (_, index) => `column ${index + 1}`) : nameColumns([...rows[header].cells]);
     return rows.slice(header + 1).filter(({ cells }) => cells.length > 0)
       .map(({ cells }) => Object.fromEntries([...cells].map((cell, index) => [names[index] ?? `column ${index + 1}`, collapse(textOf(cell))])));
+  }
+
+  function describeOtherTables(chosen: number): string | null {
+    const others = visibleTables().flatMap((_, index) => (index + 1 === chosen ? [] : [{ position: index + 1, rows: readTable(index + 1) ?? [] }])).filter(({ rows }) => rows.length > 0);
+    if (!others.length) return null;
+    const shown = others.sort((first, second) => second.rows.length - first.rows.length).slice(0, MAX_TABLES).map(({ position, rows }) => {
+      const hasNames = Object.keys(rows[0]).some((name) => !/^column \d+$/.test(name));
+      const start = (hasNames ? Object.keys(rows[0]) : Object.values(rows[0])).slice(0, TABLE_COLUMNS).map((text) => (text ?? "").slice(0, PART_LENGTH));
+      return `table ${position} "${start.join(" | ")}" ×${rows.length}`;
+    });
+    const left = others.length - shown.length;
+    return `this is table ${chosen}; the page also has ${shown.join(", ")}${left ? ` and ${left} more` : ""}`;
   }
 
   function findSimilar(element: Element): Element[] {
@@ -144,5 +160,5 @@ export function createExtractor({ collapse, normalize, textOf, isVisible }: Dom,
     return `it shows ${from}–${to} of ${all}${next ? `; add "next": ${JSON.stringify({ [kindOf(next)!]: nameOf(next) })} to collect the rest` : ""}`;
   }
 
-  return { listPattern, extractRows, suggestRows, describeParts, findRest };
+  return { listPattern, extractRows, describeOtherTables, suggestRows, describeParts, findRest };
 }

@@ -125,7 +125,7 @@ The full tables and how everything was measured are in the [Turkish README](READ
 
 ### Stability
 
-342 automatic tests check Tekmil's own code. Run them with `npm test`.
+343 automatic tests check Tekmil's own code. Run them with `npm test`.
 
 `npm run stability` tries 12 difficult page patterns ten times under each of six conditions. The patterns include endless scrolling, late cookie notices, confirmation windows, unnamed buttons and rows that are redrawn all the time. There are 120 attempts per condition:
 

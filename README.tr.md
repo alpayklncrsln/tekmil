@@ -199,7 +199,7 @@ Token'da berabere. Paneldeki "Tekmil'siz" sayısı bu işte yaklaşık yüzde 41
 - Yalnızca Claude modelleri denendi. Başka modeller için bir şey söyleyemem.
 - Deneme siteleri henüz bu depoda değil. Aynı ölçümü birebir tekrarlamak şimdilik mümkün değil.
 
-Tekmil'in kendi kodunu denetleyen 342 otomatik test var. `npm test` ile çalıştırabilirsin.
+Tekmil'in kendi kodunu denetleyen 343 otomatik test var. `npm test` ile çalıştırabilirsin.
 
 ### Kararlılık ölçümü
 

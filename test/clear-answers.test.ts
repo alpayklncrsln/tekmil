@@ -20,6 +20,7 @@ const PAGES: Record<string, string> = {
   "/chips": `<style>.chip { cursor: pointer }</style><div><span class="chip active">Vegan</span> <span class="chip">Glutensiz</span></div><button aria-pressed="true">Kalın</button><input list="cities" placeholder="Şehir"><datalist id="cities"><option>İzmir</datalist>`,
   "/window": `<button>Kaydet</button><div role="dialog" aria-modal="true" style="position:fixed;top:80px;left:20px;background:#fff"><button onclick="state.textContent='pencere'">Kaydet</button></div><p id="state"></p>`,
   "/table": `<table><thead><tr><th>Ad<th>Yaş</thead><tbody><tr><td>Ali<td>30<tr><td>Veli<td>40</table><div>Showing 1 to 2 of 12 entries</div><a href="#">Next</a>`,
+  "/tables": `<table><tr><td>Tarihçe<td>Coğrafya</table><table hidden><tr><th>Gizli<tr><td>x</table><table><tr><th>İl<th>Nüfus<tr><td>Adana<td>2<tr><td>Bursa<td>3<tr><td>Çorum<td>1</table>`,
   "/table-tr": `<table><thead><tr><th>Ad</thead><tbody><tr><td>Ali<tr><td>Veli</table><div>12 kayıttan 1 - 2 arasındaki kayıtlar gösteriliyor</div><button>Sonraki</button>`,
   "/calendar": `<b>Ocak 2027</b><table>${week(1)}${week(8)}</table><button>3</button><button>9</button><button>4</button><button>7</button><p>${Array.from({ length: 12 }, (_, day) => `<button ${day < 5 ? "disabled" : ""}>${day + 1} Mart 2027</button>`).join(" ")}</p>`,
   "/searching": `<label><input type="checkbox">A</label> <span id="state">Seferler aranıyor…</span><script>setTimeout(() => state.textContent = "Sefer 08:30", 1200)</script>`,
@@ -90,6 +91,16 @@ test("suggests the repeating parts when the guessed rows do not exist", async ()
   const { status, candidates } = await run("/products", [{ collect: { name: "items", rows: ".product", columns: { name: "h3" } } }]);
   assert.equal(status, "stopped");
   assert.equal(candidates![0], "div.item ×2");
+});
+
+test("says which other tables the page has, so that a wrong one is noticed", async () => {
+  const collect = (table?: number): Step => ({ collect: { name: "cities", ...(table && { table }) } });
+  const menu = await run("/tables", [collect()]);
+  assert.match(String(menu.data!.cities), /this is table 1; the page also has table 2 "İl \| Nüfus" ×3/);
+  const cities = await run("/tables", [collect(2)]);
+  assert.match(String(cities.data!.cities), /^3 rows.*this is table 2; the page also has table 1 "Tarihçe \| Coğrafya" ×1/s);
+  const only = await run("/table", [collect()]);
+  assert.doesNotMatch(String(only.data!.cities), /also has/);
 });
 
 test("says when a table shows only a part of its rows", async () => {

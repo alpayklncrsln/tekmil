@@ -101,6 +101,7 @@ export async function collectRows(session: Session, input: CollectInput, context
   let shown = (await resumable(control, () => poll(attempt, { until: ({ isFinal }) => isFinal, timeoutMs: elementTimeoutMs, intervalMs }))).rows ?? [];
   if (!shown.length) throw new StepError(`Nothing to collect for ${JSON.stringify(like ?? selector ?? `table ${table ?? 1}`)}; the texts that repeat on this page are in`, await session.callPage("suggestRows"));
 
+  const otherTables = like === undefined && selector === undefined ? await resumable(control, () => session.callPage("describeOtherTables", table ?? 1)) : null;
   if (like !== undefined && next !== undefined) pattern = await resumable(control, () => session.callPage("listPattern", like)) ?? undefined;
 
   async function awaitNewRows(previous: Row[]): Promise<Row[]> {
@@ -185,6 +186,7 @@ export async function collectRows(session: Session, input: CollectInput, context
   data[name] = [
     `${input.where ? `${rows.length} of ${all.length}` : rows.length} rows from ${pages.length} pages${ending}`,
     `${path}.csv and .json`,
+    ...(otherTables ? [otherTables] : []),
     ...describeTotals(rows, input.key),
     ...(changes ? describeChanges(last!, changes) : rows.slice(0, input.sample ?? SAMPLE_ROWS).map((row) => JSON.stringify(row).slice(0, SAMPLE_LENGTH))),
   ];

@@ -548,7 +548,7 @@ export function runTimelineApp(describe: typeof describeStep, options: TimelineO
   render();
   request("ui/initialize", {
     protocolVersion: options.protocolVersion,
-    appInfo: { name: "tekmil-timeline", version: "0.2.1" },
+    appInfo: { name: "tekmil-timeline", version: "0.2.2" },
     appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] },
   }).then((result) => {
     canCallTools = Boolean(result?.hostCapabilities?.serverTools);

@@ -48,6 +48,7 @@ export type PageApi = {
   countVisible(selector: string): number;
   listPattern(like: string): string | null;
   extractRows(request: ExtractRequest): Row[] | null;
+  describeOtherTables(chosen: number): string | null;
   suggestRows(): string[];
   describeParts(rows: string): string;
   findRest(): string | null;

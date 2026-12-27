@@ -1,51 +1,58 @@
+**English** | [Türkçe](README.tr.md)
+
 # Tekmil
 
-**Yapay zekâ ajanlarının web işlerini tek seferde yaptıran tarayıcı.**
+**A browser that lets AI agents finish web jobs in one go.**
 
-> **Tekmil:** işin bittiğini bildiren kısa rapor. Ajan işi verir, tarayıcı yapar ve tekmil verir.
+> **Tekmil** is Turkish for the short report that says a job is done. The agent gives the job, the browser does it and reports back.
 
-Yapay zekâ ajanları genelde tarayıcıyı adım adım kullanır: sayfayı okur, bir düğmeye basar, sayfayı yeniden okur. Tekmil'de ajan bütün adımları tek listeyle gönderir. Tarayıcı işi kendi yürütür ve tek bir kısa rapor döner.
+AI agents usually drive a browser one step at a time: read the page, press a button, read the page again. With Tekmil the agent sends all the steps as one list. The browser runs them by itself and returns a single short report.
 
 ```json
 [
-  { "goto": "https://ornek.com/iletisim" },
-  { "fill": { "Ad": "Ada", "Konu": "Destek", "Onaylıyorum": true } },
-  { "submit": { "on": { "button": "Gönder" }, "result": "yanit" } }
+  { "goto": "https://example.com/contact" },
+  { "fill": { "Name": "Ada", "Subject": "Support", "I agree": true } },
+  { "submit": { "on": { "button": "Send" }, "result": "answer" } }
 ]
 ```
 
-MCP destekleyen yapay zekâ araçlarıyla çalışır. Playwright kullanmaz, Chrome ile doğrudan konuşur. Proje hâlâ geliştiriliyor.
+It works with AI tools that support MCP. It does not use Playwright; it talks to Chrome directly. The project is still under development.
 
-## Neler yapabilir?
+![The live view: the page on the left, the steps and their durations on the right](docs/images/live-view.png)
 
-**Web işleri**
-- Form doldurur, giriş yapar, dosya yükler ve indirir, sürükleyip bırakır.
-- Listeleri ve tabloları sayfa sayfa toplayıp CSV ve JSON olarak kaydeder.
-- Bir CSV veya Excel dosyasının her satırı için aynı işi tekrarlar.
-- PDF'lerde arama yapar, kaynakça bilgisini Crossref'ten doğrular.
+*The live view during a job. The token figure in the panel is only an estimate; in the latest race the measured difference from Playwright MCP was 6 percent.*
 
-**Canlı izleme**
-- Tarayıcıyı yan panelde canlı gösterir.
-- İşi durdurabilir, bir adımı engelleyebilir veya sayfaya kendin tıklayabilirsin.
-- Bilmediği bir değer gerekince uydurmaz, durup sorar.
+## What can it do?
 
-**Test**
-- Telefon ve tablet ekranı, yavaş ağ, çevrimdışı durum ve sahte sunucu yanıtı dener.
-- Erişilebilirliği, açılış hızını, görünüm değişikliklerini ve kırık bağlantıları denetler.
-- Sayfadaki hataları, ortaya çıktıkları adımla ve kaynak satırıyla bildirir.
-- Kaydedilen işleri yapay zekâ olmadan komut satırından çalıştırır, HTML ve JUnit raporu yazar.
+**Web jobs**
+- Fills in forms, signs in, uploads and downloads files, drags and drops.
+- Collects lists and tables page by page and saves them as CSV and JSON.
+- Repeats a job for every row of a CSV or Excel file.
+- Searches inside PDFs and checks citations against Crossref.
 
-**Sınırları**
-- Bot korumalarını ve CAPTCHA'ları aşmaya çalışmaz. Böyle bir sayfada durur ve nedenini söyler.
-- Yalnızca Chrome ve Edge gibi Chromium tabanlı tarayıcılarla çalışır. Firefox ve Safari desteklenmez.
-- Sayarak artan rakamlarda sayının ara halini okuyabilir. Önemli sayılarda okumadan önce `wait` ile sonucu bekle.
-- Kendi Chrome profiline eklentiyle bağlanma özelliği henüz deneme aşamasında.
+**Live view**
+- Shows the browser live in a side panel.
+- You can pause the job, block a step or click on the page yourself.
+- When a value is missing it does not make one up; it stops and asks.
 
-Bütün adımlar ve ayarlar [kılavuzda](docs/KILAVUZ.md), özelliklerin testleri [yol haritasında](ROADMAP.md).
+**Testing**
+- Tries phone and tablet screens, slow networks, being offline and fake server answers.
+- Checks accessibility, loading speed, visual changes and broken links.
+- Reports page errors with the step they appeared in and the source line.
+- Runs saved jobs from the command line without an AI and writes HTML and JUnit reports.
 
-## Kurulum
+**Limits**
+- It does not try to get past bot protection or CAPTCHAs. It stops there and says why.
+- It only works with Chromium-based browsers such as Chrome and Edge. Firefox and Safari are not supported.
+- The race and stability results below were measured on Windows 11 only. Expect rough edges on macOS and Linux.
+- On numbers that count up it may read a value in between. Before reading an important number, `wait` for the final result.
+- Connecting to your own Chrome profile through the extension is still experimental.
 
-Node.js 22 veya üstü ile Chrome ya da Edge gerekir.
+Setup, settings, examples and common problems are explained in the [wiki](https://github.com/alpayklncrsln/tekmil/wiki). Every single step is in the [guide](docs/KILAVUZ.md), and the features with their tests are in the [roadmap](ROADMAP.md). These two are in Turkish for now.
+
+## Installation
+
+You need Node.js 22 or later, and Chrome or Edge.
 
 ```
 git clone https://github.com/alpayklncrsln/tekmil.git
@@ -54,173 +61,78 @@ npm install
 npm run build
 ```
 
-Sonra yapay zekâ aracının MCP ayarına ekle:
+Then add it to the MCP settings of your AI tool:
 
 ```json
 {
   "mcpServers": {
-    "tekmil": { "command": "node", "args": ["<klasör>/dist/src/main.js"] }
+    "tekmil": { "command": "node", "args": ["<folder>/dist/src/main.js"] }
   }
 }
 ```
 
-Artık ajandan normal cümlelerle iş isteyebilirsin: *"Şu sitedeki ürünleri fiyatlarıyla birlikte bir tabloya topla."*
+The live view is in Turkish by default. For English, write `{ "timeline": { "language": "en" } }` into `~/.tekmil/config.json`.
 
-## Test sonuçları
+Now you can ask your agent for a job in plain words: *"Collect the products on this site with their prices into a table."*
 
-> **Bu sonuçlar benim kendi testlerimden.** Tekmil'i geliştiren kişi olarak testleri de ben yaptırdım; bağımsız bir kuruluş doğrulamadı. Sende sonuç farklı çıkabilir. Bu yüzden [kendi sonucunu paylaşman](#sen-de-dene-sonucunu-paylaş) benim için çok değerli.
+## Test results
 
-Tekmil'i Playwright MCP (0.0.88) ve agent-browser (0.45.1) ile karşılaştırdım.
+> **These results come from my own tests.** I develop Tekmil and I also ran the tests; no independent party has verified them. Your results may differ, which is why [sharing yours](#try-it-and-share-your-result) is so valuable to me.
 
-### Son yarış: görülmemiş 12 iş, üçer deneme
+I compared Tekmil with Playwright MCP (0.0.88) and agent-browser (0.45.1).
 
-Siteyi ve cevap anahtarını, hangi araçların yarışacağını bilmeyen ayrı bir ajan hazırladı. İşlerin beşi arama ve hesaplama, yedisi form doldurma ve kaydetme işiydi. Üç aracı da Claude Sonnet kullandı.
+### Latest race: 12 unseen jobs, three trials each
 
-| Ortanca (en düşük – en yüksek) | Tekmil | Playwright MCP | agent-browser |
+The site and the answer key were prepared by a separate agent that did not know which tools would compete. Five jobs were about searching and calculating, seven about filling in and saving forms. All three tools were used by Claude Sonnet.
+
+| Median (lowest – highest) | Tekmil | Playwright MCP | agent-browser |
 | --- | --- | --- | --- |
-| Doğru iş | 36/36 | 36/36 | 36/36 |
-| Metin, araç belgesiyle (karakter) | **97.128** (96.419 – 99.121) | 129.407 (121.434 – 130.108) | 213.633 (203.716 – 225.869) |
-| Ajanın toplam tokenı | **140.657** (136.623 – 141.903) | 149.556 (144.667 – 154.062) | 150.838 (149.844 – 159.731) |
-| Aracın çalışma süresi | 157 sn (142 – 161) | 176 sn (164 – 191) | **137 sn** (119 – 206) |
-| İşin toplam süresi, ajanla birlikte | **439 sn** (402 – 467) | 468 sn (411 – 473) | 553 sn (500 – 681) |
+| Correct jobs | 36/36 | 36/36 | 36/36 |
+| Text, with the tool description (characters) | **97,128** (96,419 – 99,121) | 129,407 (121,434 – 130,108) | 213,633 (203,716 – 225,869) |
+| Total tokens of the agent | **140,657** (136,623 – 141,903) | 149,556 (144,667 – 154,062) | 150,838 (149,844 – 159,731) |
+| Time spent in the tool | 157 s (142 – 161) | 176 s (164 – 191) | **137 s** (119 – 206) |
+| Total time of the job, with the agent | **439 s** (402 – 467) | 468 s (411 – 473) | 553 s (500 – 681) |
 
-- Doğrulukta üç araç eşit. Hiçbiri fazladan form göndermedi.
-- Tekmil, Playwright'tan yüzde 25 az metin ve yüzde 6 az token harcadı, araç süresi yüzde 11 kısaydı.
-- **agent-browser'ın araç süresi Tekmil'den kısaydı.** Ajan ona yaklaşık on kat fazla komut gönderdi ve işin tamamı daha uzun sürdü.
-- Üç deneme küçük bir sayı ve tek model denendi. Farklar "kat kat" değil.
-- Yarış Tekmil'de altı zayıflık gösterdi; hepsi yarıştan sonra düzeltildi. Tablo düzeltmelerden önceki sürümündür.
+- All three are equal in correctness. None of them sent an extra form.
+- Tekmil used 25 percent less text and 6 percent fewer tokens than Playwright, and its tool time was 11 percent shorter.
+- **agent-browser spent less time in the tool than Tekmil.** The agent sent it about ten times as many commands, and the whole job took longer.
+- Three trials is a small number and only one model was used.
+- The race showed six weaknesses in Tekmil, all fixed afterwards. The table is from the version before those fixes.
 
-### Önceki yarış: 30 iş, üç model
+### Earlier races
 
-Üç araç da aynı 30 işi aynı yönergeyle yaptı: Claude Sonnet ile üçer kez, Claude Haiku ve Claude Opus ile birer kez.
+- **30 jobs, three models:** Tekmil had its agent read and write the least text with all three models, but it was never the fastest tool. With Claude Opus, Playwright was better in correctness, tokens and time.
+- **10 reading jobs on open practice sites:** 30/30 correct for both Tekmil and Playwright. Tekmil's median was lower in text, tokens and time; the token difference was only 2–3 percent.
+- **Price research on real sites:** the answers were the same, the tokens about equal, and Tekmil took 79 seconds against 90.
 
-**Kısa sonuç:** Bu yarışta Tekmil üç modelde de ajana en az metni okuttu. En hızlı araç hiçbirinde olmadı. En büyük kazanç küçük modelde (Haiku), en büyük modelde (Opus) ise Playwright daha iyiydi.
+The full tables and how everything was measured are in the [Turkish README](README.tr.md#test-sonuçları).
 
-#### Claude Sonnet, üç deneme
+### Stability
 
-| | Tekmil | Playwright MCP | agent-browser |
-| --- | --- | --- | --- |
-| Doğru sonuç | 90/90 | 90/90 | 90/90 |
-| Ajanın okuyup yazdığı metin (karakter) | **230.643** | 263.729 | 270.142 |
-| Ajanın toplam tokenı | **367.979** | 376.778 | 372.465 |
-| Ajanın attığı adım | **78** | 109 | 125 |
-| Aracın çalışma süresi | 224 sn | 198 sn | **163 sn** |
+323 automatic tests check Tekmil's own code. Run them with `npm test`.
 
-*İşler onarlı üç gruptu. Doğru sonuç dışındaki satırlar, her grubun üç denemesinin ortancalarının toplamıdır. Küçük değer daha iyidir.*
+`npm run stability` tries 12 difficult page patterns ten times under each of six conditions. The patterns include endless scrolling, late cookie notices, confirmation windows, unnamed buttons and rows that are redrawn all the time. There are 120 attempts per condition:
 
-**Ne anlama geliyor?**
-- Doğrulukta üç araç eşit.
-- Tekmil işi en az adımla bitirdi ve ajana en az metni okuttu.
-- Token farkı yalnızca yüzde 1–2. Buna üstünlük demiyorum.
-- **Tekmil en yavaş araçtı.** agent-browser'dan yüzde 37, Playwright'tan yüzde 13 uzun sürdü.
-
-#### Claude Haiku ve Claude Opus, tek deneme
-
-Tek deneme olduğu için bu iki tablo Sonnet tablosu kadar güvenilir değil.
-
-| Haiku | Tekmil | Playwright MCP | agent-browser |
-| --- | --- | --- | --- |
-| Doğru sonuç | **30/30** | **30/30** | 28/30 |
-| Metin (karakter) | **292.045** | 545.414 | 444.890 |
-| Toplam token | **447.113** | 551.742 | 450.251 |
-| Aracın çalışma süresi | 324 sn | 606 sn | **219 sn** |
-
-| Opus | Tekmil | Playwright MCP | agent-browser |
-| --- | --- | --- | --- |
-| Doğru sonuç | 29/30 | **30/30** | 29/30 |
-| Metin (karakter) | **241.131** | 247.500 | 366.583 |
-| Toplam token | 367.420 | **357.786** | 375.007 |
-| Aracın çalışma süresi | 286 sn | **245 sn** | 418 sn |
-
-- Yanlış sayılan işlerin hepsi sürükleme işiydi. Ajan önce yanlış kartı ya da kişiyi taşıdı, sonra geri aldı. Son durum doğruydu ama cevap anahtarı başka bir şeyin taşınmamasını şart koşuyordu.
-- Opus, Playwright'ta uzun kod parçaları yazarak çok az çağrıyla bitirdi. Bu modelde Playwright doğrulukta, token'da ve sürede Tekmil'den iyiydi.
-- Haiku'da Playwright'ın süresinin çoğu, onay penceresinde takılan tek denemeden geldi.
-
-### Açık deneme siteleri: Tekmil'li ve Tekmil'siz
-
-Aynı model (Sonnet), daha önce görülmemiş 10 iş, araç başına üç bağımsız deneme. Cevaplar yarıştan önce ayrı bir programla hesaplandı.
-
-| Ortanca (en düşük – en yüksek) | Tekmil | Playwright MCP |
-| --- | --- | --- |
-| Doğru cevap | 30/30 | 30/30 |
-| İş metni (karakter) | **16.022** (14.965 – 16.195) | 23.480 (19.822 – 44.908) |
-| Toplam metin, araç belgesiyle | **33.005** (31.948 – 33.178) | 42.642 (38.984 – 64.070) |
-| Araç çağrısı | **5** (5 – 5) | 12 (11 – 40) |
-| Aracın çalışma süresi | **127 sn** (111 – 145) | 147 sn (142 – 157) |
-| Ajanın toplam tokenı | **93.599** (93.260 – 93.793) | 96.040 (92.150 – 97.220) |
-
-- Doğrulukta eşitler. Tekmil'in üç denemesi birbirine çok yakın, Playwright'ınkiler daha dağınık.
-- Token farkı küçük (yaklaşık yüzde 2–3); Playwright'ın en iyi denemesi Tekmil'inkilerden az token harcadı.
-- İşlerin hepsi okuma ve arama işiydi, bağlantı ara ara kesiliyordu ve tek model denendi. Başka işlere genellenemez.
-- Yarış Tekmil'de üç zayıflık gösterdi: işaretle yazılmış "sonraki" düğmesini bulamıyordu, kısa bir kesintide duruyordu, yarım yüklenmiş sayfayı okuyabiliyordu. Üçü de yarıştan sonra düzeltildi; tablo düzeltmeden önceki sürümündür.
-
-### Gerçek siteler: döner fiyatı araştırması
-
-Aynı model, aynı iş, araç başına iki deneme. 7 zincirin sayfası ve 4 menü okundu.
-
-| | Tekmil | Playwright MCP |
-| --- | --- | --- |
-| Cevaplar | aynı | aynı |
-| Toplam token (ortalama) | 98.634 | **96.243** |
-| Süre (ortalama) | **79 sn** | 90 sn |
-
-Token'da berabere. Paneldeki "Tekmil'siz" sayısı bu işte yaklaşık yüzde 41 tasarruf tahmin etmişti; ölçüm bunu doğrulamadı. Bu yüzden panelde tahmin olduğu yazar.
-
-### Nasıl ölçüldü?
-
-- 27 Aralık 2026, Windows 11, tek bilgisayar. Aynı anda en az dokuz ajan çalıştığı için süreler tek başına çalışmaya göre uzun olabilir.
-- İşler bu ölçüm için hazırlanmış iki yerel deneme sitesinde yapıldı: arama, form, takvim, tablo düzenleme, sürükleme, açılır pencere. Gerçek sitelerde sonuç değişebilir.
-- Yanıtlar önceden yazılmış cevap anahtarıyla, gönderilen formlar da sitenin kayıtlarıyla karşılaştırıldı.
-- Metin satırına araçların kullanım belgesi de dahil. Token satırında ajanların ortak başlangıç yükü de var.
-- Sonnet'te bir Playwright denemesi onay penceresinde takılıp yaklaşık 20 dakika sürdü. Bir Tekmil denemesi aynı rezervasyonu, bir agent-browser denemesi de aynı ayar formunu iki kez gönderdi. Opus'ta Tekmil bir teslim formunu ve bir kart taşımayı yineledi. Bilgiler doğru olduğu için bunlar doğru sayıldı.
-- Yalnızca Claude modelleri denendi. Başka modeller için bir şey söyleyemem.
-- Deneme siteleri henüz bu depoda değil. Aynı ölçümü birebir tekrarlamak şimdilik mümkün değil.
-
-Tekmil'in kendi kodunu denetleyen 323 otomatik test var. `npm test` ile çalıştırabilirsin.
-
-### Kararlılık ölçümü
-
-`npm run stability` 12 zor sayfa kalıbını altı koşulda onar kez dener. Kalıplar arasında sonsuz kaydırma, geç gelen çerez bildirimi, onay pencereleri, adsız düğmeler ve sürekli yenilenen satırlar var. Koşul başına 120 deneme:
-
-| Koşul | Doğru | Yapamadığını söyledi | Yanlış |
+| Condition | Correct | Said it could not | Wrong |
 | --- | --- | --- | --- |
 | Normal | 120 | 0 | 0 |
-| Yavaş yanıt | 120 | 0 | 0 |
-| Kopan bağlantı | 118 | 2 | 0 |
-| Boş yanıt | 92 | 28 | 0 |
-| "Çok sık istek" hatası | 91 | 29 | 0 |
-| Yarıda kesilen yanıt | 82 | 38 | 0 |
+| Slow answers | 120 | 0 | 0 |
+| Dropped connections | 118 | 2 | 0 |
+| Empty answers | 92 | 28 | 0 |
+| "Too many requests" errors | 91 | 29 | 0 |
+| Answers cut off halfway | 82 | 38 | 0 |
 
-- "Yapamadığını söyledi": iş durdu ya da rapor eksik kaldığını yazdı. Bu koşullarda site isteğe bilerek yanıt vermiyor.
-- Ölçüm yerel bir deneme sitesinde, yapay zekâ olmadan yapılır. Gerçek sitelerde sıfır hata anlamına gelmez.
+- "Said it could not": the job stopped, or the report said that something was missing. In these conditions the site deliberately fails to answer.
+- This is measured on a local practice site without an AI. It does not mean zero errors on real sites.
 
-## Sen de dene, sonucunu paylaş
+## Try it and share your result
 
-Tek kişinin testi yetmez. Tekmil'i kendi işinde dene ve ne çıktığını yaz. **Başarısız sonuçlar da en az başarılılar kadar işime yarıyor**, çünkü neyi düzelteceğimi onlar gösteriyor.
+One person's tests are not enough. Try Tekmil on your own work and tell me what happened. **Failures help me at least as much as successes**, because they show what to fix.
 
-Sonuçlarını, hataları, soruları ve önerileri [Issues](https://github.com/alpayklncrsln/tekmil/issues/new/choose) bölümüne yazabilirsin. Test sonucu için aşağıdaki şablonu doldur.
+Write your results, bugs, questions and ideas in [Issues](https://github.com/alpayklncrsln/tekmil/issues/new/choose); there is a ready form for test results. English and Turkish are both welcome. Remove passwords, personal details and private addresses first, and check your screenshots too.
 
-```markdown
-## <Ne denedin?>
-- Yapılan iş:
-- Yapay zekâ modeli:
-- İşletim sistemi ve tarayıcı:
-- Sonuç: doğru / eksik / yanlış / yapamadı
-- Süre ve token (biliyorsan):
-- Karşılaştırdığın başka araç ve onun sonucu:
-- Nerede takıldı?
-```
+To report a security problem, see [SECURITY.md](SECURITY.md).
 
-Paylaşmadan önce şifreleri, kişisel bilgileri ve özel adresleri sil. Ekran görüntülerine de bak.
+## License
 
-Denemek için fikir: her gün elle yaptığın bir form, bir fiyat listesi, kendi sitenin telefondaki görünümü.
-
-## Daha fazlası
-
-- [Kılavuz](docs/KILAVUZ.md): bütün adımlar, ayarlar ve komut satırı
-- [Yol haritası](ROADMAP.md): eklenen ve sıradaki özellikler
-- [Kapsam ve mimari](SCOPE.md)
-
-## Lisans
-
-[MIT](LICENSE). Kullanabilir, değiştirebilir ve dağıtabilirsin; lisans metnini ve telif satırını koruman yeterli.
+[MIT](LICENSE). You may use, change and distribute it as long as you keep the license text and the copyright line.

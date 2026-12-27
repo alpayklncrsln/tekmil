@@ -1,14 +1,25 @@
-# Tekmil wiki
+[English](#english) | [Türkçe](#türkçe)
 
-Burası Tekmil'i deneyenlerin sonuçlarını paylaştığı yer. Başarısız sonuçlar da en az başarılılar kadar değerli.
+## English
 
-- [[Test sonuçları|Test-Sonuclari]]: denenen işler ve çıkan sonuçlar
-- [Kılavuz](https://github.com/alpayklncrsln/tekmil/blob/main/docs/KILAVUZ.md): bütün adımlar ve ayarlar
-- [Hata veya öneri bildir](https://github.com/alpayklncrsln/tekmil/issues/new/choose)
+Tekmil is a browser that lets AI agents finish web jobs in one go. The agent sends all the steps as one list; Tekmil runs them and returns one short report.
 
-## Sonuç eklerken
+- [Installation](Installation#english): set it up and connect your own Chrome
+- [Settings](Settings#english): what you can change and why
+- [Examples](Examples#english): ready jobs to copy
+- [Troubleshooting](Troubleshooting#english): common problems and fixes
+- [Limits](Limits#english): what Tekmil cannot do well yet
 
-1. [[Test sonuçları|Test-Sonuclari]] sayfasını aç ve tabloya bir satır ekle.
-2. Anlatacak çok şey varsa aynı sayfadaki şablonla yeni bir sayfa aç, tablodan ona bağlantı ver.
-3. Şifreleri, kişisel bilgileri ve özel adresleri sil. Ekran görüntülerine de bak.
-4. Başkasının sonucunu değiştirme. Katılmıyorsan kendi denemeni ekle.
+Tried it? Share your result, good or bad, in [Issues](https://github.com/alpayklncrsln/tekmil/issues/new/choose). There is a ready form.
+
+## Türkçe
+
+Tekmil, yapay zekâ ajanlarının web işlerini tek seferde yaptıran tarayıcıdır. Ajan bütün adımları tek listeyle gönderir; Tekmil yapar ve tek bir kısa rapor döner.
+
+- [Kurulum](Installation#türkçe): kurma ve kendi Chrome'una bağlama
+- [Ayarlar](Settings#türkçe): neleri, neden değiştirebilirsin
+- [Örnekler](Examples#türkçe): kopyalayabileceğin hazır işler
+- [Sorun giderme](Troubleshooting#türkçe): sık sorunlar ve çözümleri
+- [Sınırlar](Limits#türkçe): Tekmil'in henüz iyi yapamadıkları
+
+Denedin mi? İyi ya da kötü, sonucunu [Issues](https://github.com/alpayklncrsln/tekmil/issues/new/choose) bölümünde paylaş. Hazır bir form var.

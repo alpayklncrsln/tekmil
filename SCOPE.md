@@ -1,6 +1,6 @@
 # Tekmil: ilk sürüm kapsamı (v0.1)
 
-Durum: onaylandı (26 Aralık 2026)
+Durum: tamamlandı. Bu belge 26 Aralık 2026'da onaylanan **başlangıç** kapsamını anlatır. v0.1.0 bunun ötesine geçti: canlı panel, dosya yükleme ve indirme, kayıtlı girişler, koşul ve tekrar, iframe desteği ve komut satırı eklendi. Bugünkü durum için [README](README.tr.md) ve [yol haritasına](ROADMAP.md) bak.
 
 ## Amaç
 
@@ -10,7 +10,7 @@ v0.1'in cevaplayacağı soru: *İş listesi yaklaşımı, adım adım çalışma
 
 ## Kullanıcı
 
-MCP destekleyen herhangi bir yapay zekâ ajanı. İnsanlar için bir arayüz yok.
+MCP destekleyen herhangi bir yapay zekâ ajanı. İlk kapsamda insanlar için bir arayüz yoktu; canlı panel sonradan eklendi.
 
 ## Kapsamda
 

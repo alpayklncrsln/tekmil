@@ -1,6 +1,6 @@
 # Tekmil kılavuzu
 
-Bütün araçlar, adımlar ve ayarlar. Kısa tanıtım için [README](../README.md).
+Bütün araçlar, adımlar ve ayarlar. Kısa tanıtım için [README](../README.tr.md).
 
 ## Araçlar
 

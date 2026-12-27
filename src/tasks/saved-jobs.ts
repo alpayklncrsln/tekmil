@@ -1,5 +1,6 @@
 import { NamedFiles } from "../shared/named-files.js";
 import { fillPlaceholders, findPlaceholders } from "../shared/placeholders.js";
+import { JobSecrets } from "./job-secrets.js";
 import { stepListSchema, type Step } from "./steps.js";
 
 export class SavedJobs {
@@ -9,8 +10,11 @@ export class SavedJobs {
     this.files = new NamedFiles(directory, "jobs", ".json");
   }
 
-  async save(name: string, steps: Step[]): Promise<void> {
-    await this.files.write(name, `${JSON.stringify(steps, null, 2)}\n`);
+  async save(name: string, steps: Step[], typedSecrets: Iterable<string> = []): Promise<string[]> {
+    const secrets = new JobSecrets(typedSecrets);
+    const safeSteps = secrets.hide(steps);
+    await this.files.write(name, `${JSON.stringify(safeSteps, null, 2)}\n`);
+    return secrets.names;
   }
 
   async load(name: string): Promise<Step[]> {

@@ -4,7 +4,7 @@
 
 ### Install Tekmil
 
-You need Node.js 22 or later, and Chrome or Edge.
+You need Node.js 22 or later, and Chrome, Edge, Brave or Firefox.
 
 ```
 git clone https://github.com/alpayklncrsln/tekmil.git
@@ -63,7 +63,7 @@ In Firefox a page can tell that Tekmil's clicks are not made by a person, so a f
 
 ### Tekmil'i kurma
 
-Node.js 22 veya üstü ile Chrome ya da Edge gerekir.
+Node.js 22 veya üstü ile Chrome, Edge, Brave ya da Firefox gerekir.
 
 ```
 git clone https://github.com/alpayklncrsln/tekmil.git

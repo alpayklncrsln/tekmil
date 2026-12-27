@@ -12,6 +12,18 @@ const SECRET_PARAMETER = new RegExp(`^${SECRET_NAME}$`, "i");
 
 export const SECRET_FIELD_PATTERN = "passw|parola|şifre|sifre|secret|token|api[ _-]?key|card ?(?:number|no)|kart (?:no|numaras)|güvenlik kodu|security code|(?:^|[^a-z])(?:pin|cvv?|cvc2?|otp)(?:[^a-z]|$)";
 
+const SECRET_FIELD = new RegExp(SECRET_FIELD_PATTERN, "i");
+const SECRET_VALUE = new RegExp(`(["']?(${SECRET_NAME})["']?\\s*[:=]\\s*["']?)([^"'\\s&,;{}]+)`, "gi");
+const SECRET_LOGIN = /^(https?:\/\/[^/?#:@]*:)([^/?#@{}]+)(?=@)/i;
+
+export const isSecretName = (name: string): boolean => SECRET_FIELD.test(name.toLocaleLowerCase("tr")) || SECRET_FIELD.test(name) || SECRET_PARAMETER.test(name);
+
+export function hideSecretValues(text: string, hide: (name: string, value: string) => string): string {
+  return text
+    .replace(SECRET_LOGIN, (_, start, value) => start + hide("password", value))
+    .replace(SECRET_VALUE, (_, start, name, value) => start + hide(name, value));
+}
+
 export function removeSecretParameters(address: string): string {
   const url = new URL(address);
   const isSecret = ([name, value]: [string, string]) => SECRET_PARAMETER.test(name) || maskSecrets(value) !== value;

@@ -62,6 +62,7 @@ export class Session {
   private queue: Promise<unknown> = Promise.resolve();
   onUserInput?: UserInputListener;
   hasConditions = false;
+  readonly typedSecrets = new Set<string>();
   readonly visitedHosts = new Set<string>();
   readonly actedHosts = new Set<string>();
   private guard?: Guard;

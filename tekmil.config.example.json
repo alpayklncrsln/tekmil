@@ -61,6 +61,7 @@
   },
   "files": {
     "uploadDirectory": "",
+    "allowSecretUploads": false,
     "downloadDirectory": "",
     "downloadTimeoutMs": 60000
   },

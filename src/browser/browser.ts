@@ -20,7 +20,7 @@ export class Browser {
 
   static async launch(settings: Settings, isHidden = false): Promise<Browser> {
     const executable = await resolveExecutable(settings.browser);
-    const profilePath = await createProfile();
+    const profilePath = await createProfile(executable);
     const engine = engineFor(executable);
     const process = BrowserProcess.start(executable, await engine.prepare(settings, profilePath, isHidden));
     try {

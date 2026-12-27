@@ -2,11 +2,11 @@
 
 # Tekmil
 
-**A browser that lets AI agents finish web jobs in one go.**
+**An MCP server that lets AI agents finish web jobs in a real browser in one go.**
 
 > **Tekmil** is Turkish for the short report that says a job is done. The agent gives the job, the browser does it and reports back.
 
-AI agents usually drive a browser one step at a time: read the page, press a button, read the page again. With Tekmil the agent sends all the steps as one list. The browser runs them by itself and returns a single short report.
+AI agents usually drive a browser one step at a time: read the page, press a button, read the page again. With Tekmil the agent looks at an unknown page once, then sends all the steps as one list. The browser runs them by itself and returns a single short report.
 
 ```json
 [
@@ -16,11 +16,17 @@ AI agents usually drive a browser one step at a time: read the page, press a but
 ]
 ```
 
-It works with AI tools that support MCP. It does not use Playwright; it talks to Chrome directly. The project is still under development.
+It works with AI tools that support MCP, on your own computer, in Chrome, Edge, Brave or Firefox. It does not use Playwright; it talks to the browser directly. The project is still under development and has been measured on Windows 11 only.
 
 ![The live view: the page on the left, the steps and their durations on the right](docs/images/live-view.png)
 
 *The live view during a job. The token figure in the panel is only an estimate; in the latest race the measured difference from Playwright MCP was 6 percent.*
+
+## How is it different from Playwright MCP?
+
+- **One list instead of single steps.** The agent does not have to come back after every click. If something does not fit, Tekmil stops, says why and shows the page, and the agent sends only the remaining steps.
+- **You can step in.** You watch the job live, pause it, block a step or click on the page yourself.
+- **The measured gain is modest.** In my latest race of 12 jobs, run three times with Claude Sonnet, both got every job right. Tekmil used 25 percent less text and 6 percent fewer tokens. [All results](#test-results), including where Tekmil was slower, are below.
 
 ## What can it do?
 
@@ -43,7 +49,7 @@ It works with AI tools that support MCP. It does not use Playwright; it talks to
 
 **Limits**
 - It does not try to get past bot protection or CAPTCHAs. It stops there and says why.
-- Firefox support is new and has gaps: no `script` steps, touch gestures, slow networks, dark mode, passkeys or MHTML copies, and live connection messages cannot be awaited. Your own Firefox profile works through a separate extension that is still experimental and unsigned, so it must be loaded again each time Firefox starts. Tekmil says so when a job needs one of these. Safari is not supported.
+- Firefox support is new and has gaps, such as `script` steps, touch gestures and slow networks. The extension for your own Firefox profile is experimental and must be loaded again each time Firefox starts. Safari is not supported. See the [full list](https://github.com/alpayklncrsln/tekmil/wiki/Limits).
 - The race and stability results below were measured on Windows 11 only. Expect rough edges on macOS and Linux.
 - On numbers that count up it may read a value in between. Before reading an important number, `wait` for the final result.
 - Connecting to your own Chrome or Brave profile through the extension is still experimental.
@@ -69,7 +75,7 @@ pnpm install --frozen-lockfile
 pnpm run build
 ```
 
-Then add it to the MCP settings of your AI tool:
+There is no ready-made package yet, so you build it yourself as above. Then add it to the MCP settings of your AI tool:
 
 ```json
 {
@@ -78,6 +84,8 @@ Then add it to the MCP settings of your AI tool:
   }
 }
 ```
+
+Write the folder with forward slashes on Windows too, for example `C:/Users/ada/tekmil/dist/src/main.js`.
 
 The live view is in Turkish by default. For English, write `{ "timeline": { "language": "en" } }` into `~/.tekmil/config.json`.
 
@@ -117,7 +125,7 @@ The full tables and how everything was measured are in the [Turkish README](READ
 
 ### Stability
 
-335 automatic tests check Tekmil's own code. Run them with `npm test`.
+342 automatic tests check Tekmil's own code. Run them with `npm test`.
 
 `npm run stability` tries 12 difficult page patterns ten times under each of six conditions. The patterns include endless scrolling, late cookie notices, confirmation windows, unnamed buttons and rows that are redrawn all the time. There are 120 attempts per condition:
 

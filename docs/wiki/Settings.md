@@ -21,6 +21,8 @@ For an English live view:
 | `network.allowedHosts` | `[]` | When filled in, the browser only reaches these sites |
 | `behavior.confirmDialogs` | `"dismiss"` | Confirmation windows are declined unless a step accepts them |
 | `behavior.allowScripts` | `true` | `false` turns off the read-only `script` step |
+| `files.uploadDirectory` | `""` | Only files in this folder can be uploaded; when empty, the folder Tekmil runs in |
+| `files.allowSecretUploads` | `false` | `true` also lets secret files such as `.env` and keys be uploaded |
 | `timing.elementTimeoutMs` | `5000` | How long to look for a button or field; raise it for slow sites |
 | `timing.navigationTimeoutMs` | `15000` | How long to wait for a page to open |
 | `parallel.pages` | `4` | How many read-only pages open at the same time |
@@ -49,6 +51,8 @@ Tekmil ayar dosyası olmadan da çalışır. Bir şeyi değiştirmek için yaln�
 | `network.allowedHosts` | `[]` | Doluysa tarayıcı yalnızca bu sitelere çıkar |
 | `behavior.confirmDialogs` | `"dismiss"` | Bir adım kabul etmedikçe onay pencereleri reddedilir |
 | `behavior.allowScripts` | `true` | `false`, yalnızca okuyan `script` adımını kapatır |
+| `files.uploadDirectory` | `""` | Yalnızca bu klasördeki dosyalar yüklenir; boşsa Tekmil'in çalıştığı klasör |
+| `files.allowSecretUploads` | `false` | `true` olursa `.env` ve anahtar gibi gizli dosyalar da yüklenebilir |
 | `timing.elementTimeoutMs` | `5000` | Düğme ya da alanın ne kadar aranacağı; yavaş sitede artır |
 | `timing.navigationTimeoutMs` | `15000` | Sayfanın açılması için bekleme |
 | `parallel.pages` | `4` | Yalnızca okunan kaç sayfanın aynı anda açılacağı |

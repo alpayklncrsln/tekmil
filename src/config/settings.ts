@@ -81,6 +81,7 @@ export const settingsSchema = z.strictObject({
   }).prefault({}),
   files: z.strictObject({
     uploadDirectory: z.string().default(""),
+    allowSecretUploads: z.boolean().default(false),
     downloadDirectory: z.string().default(""),
     downloadTimeoutMs: z.int().min(0).max(3_600_000).default(60_000),
   }).prefault({}),

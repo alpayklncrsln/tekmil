@@ -2,11 +2,11 @@
 
 # Tekmil
 
-**Yapay zekâ ajanlarının web işlerini tek seferde yaptıran tarayıcı.**
+**Yapay zekâ ajanlarına web işlerini gerçek bir tarayıcıda, tek seferde yaptıran MCP sunucusu.**
 
 > **Tekmil:** işin bittiğini bildiren kısa rapor. Ajan işi verir, tarayıcı yapar ve tekmil verir.
 
-Yapay zekâ ajanları genelde tarayıcıyı adım adım kullanır: sayfayı okur, bir düğmeye basar, sayfayı yeniden okur. Tekmil'de ajan bütün adımları tek listeyle gönderir. Tarayıcı işi kendi yürütür ve tek bir kısa rapor döner.
+Yapay zekâ ajanları genelde tarayıcıyı adım adım kullanır: sayfayı okur, bir düğmeye basar, sayfayı yeniden okur. Tekmil'de ajan tanımadığı sayfaya bir kez bakar, sonra bütün adımları tek listeyle gönderir. Tarayıcı işi kendi yürütür ve tek bir kısa rapor döner.
 
 ```json
 [
@@ -16,11 +16,17 @@ Yapay zekâ ajanları genelde tarayıcıyı adım adım kullanır: sayfayı okur
 ]
 ```
 
-MCP destekleyen yapay zekâ araçlarıyla çalışır. Playwright kullanmaz, Chrome ile doğrudan konuşur. Proje hâlâ geliştiriliyor.
+MCP destekleyen yapay zekâ araçlarıyla, kendi bilgisayarında, Chrome, Edge, Brave ya da Firefox'ta çalışır. Playwright kullanmaz, tarayıcıyla doğrudan konuşur. Proje hâlâ geliştiriliyor ve ölçümler yalnızca Windows 11'de yapıldı.
 
 ![Canlı görünüm: solda sayfa, sağda adımlar ve süreleri](docs/images/live-view.tr.png)
 
 *Bir iş sırasında canlı görünüm. Paneldeki token sayısı yalnızca tahmindir; son yarışta Playwright MCP'ye göre ölçülen fark yüzde 6'ydı.*
+
+## Playwright MCP'den farkı ne?
+
+- **Tek tek adım yerine tek liste.** Ajanın her tıklamadan sonra geri dönmesi gerekmez. Uymayan bir şey olursa Tekmil durur, nedenini söyler ve sayfayı gösterir. Ajan yalnızca kalan adımları gönderir.
+- **Araya girebilirsin.** İşi canlı izler, durdurur, bir adımı engeller ya da sayfaya kendin tıklarsın.
+- **Ölçülen kazanç küçük.** Claude Sonnet ile 12 işi üçer kez yaptırdığım son yarışta ikisi de bütün işleri doğru yaptı. Tekmil yüzde 25 az metin ve yüzde 6 az token harcadı. Tekmil'in yavaş kaldığı yerler dahil [bütün sonuçlar](#test-sonuçları) aşağıda.
 
 ## Neler yapabilir?
 
@@ -43,7 +49,7 @@ MCP destekleyen yapay zekâ araçlarıyla çalışır. Playwright kullanmaz, Chr
 
 **Sınırları**
 - Bot korumalarını ve CAPTCHA'ları aşmaya çalışmaz. Böyle bir sayfada durur ve nedenini söyler.
-- Firefox desteği yeni ve eksikleri var: `script` adımı, dokunma hareketleri, yavaş ağ, koyu tema, geçiş anahtarı ve MHTML kopyası yok; canlı bağlantı mesajları da beklenemez. Kendi Firefox profilin, henüz deneme aşamasındaki ayrı bir eklentiyle kullanılır; eklenti imzasız olduğu için Firefox her açıldığında yeniden yüklenmelidir. İş bunlardan birini isterse Tekmil bunu söyler. Safari desteklenmez.
+- Firefox desteği yeni ve eksikleri var; örneğin `script` adımı, dokunma hareketleri ve yavaş ağ yok. Kendi Firefox profilin için olan eklenti deneme aşamasında ve Firefox her açıldığında yeniden yüklenmeli. Safari desteklenmez. [Tam liste](https://github.com/alpayklncrsln/tekmil/wiki/Limits) wiki'de.
 - Yarış ve kararlılık sonuçları yalnızca Windows 11'de ölçüldü. macOS ve Linux'ta pürüz çıkabilir.
 - Sayarak artan rakamlarda sayının ara halini okuyabilir. Önemli sayılarda okumadan önce `wait` ile sonucu bekle.
 - Kendi Chrome ya da Brave profiline eklentiyle bağlanma özelliği henüz deneme aşamasında.
@@ -69,7 +75,7 @@ pnpm install --frozen-lockfile
 pnpm run build
 ```
 
-Sonra yapay zekâ aracının MCP ayarına ekle:
+Henüz hazır paket yok, bu yüzden yukarıdaki gibi kendin derliyorsun. Sonra yapay zekâ aracının MCP ayarına ekle:
 
 ```json
 {
@@ -78,6 +84,8 @@ Sonra yapay zekâ aracının MCP ayarına ekle:
   }
 }
 ```
+
+Klasörü Windows'ta da düz eğik çizgiyle yaz, örneğin `C:/Users/ada/tekmil/dist/src/main.js`.
 
 Artık ajandan normal cümlelerle iş isteyebilirsin: *"Şu sitedeki ürünleri fiyatlarıyla birlikte bir tabloya topla."*
 
@@ -191,7 +199,7 @@ Token'da berabere. Paneldeki "Tekmil'siz" sayısı bu işte yaklaşık yüzde 41
 - Yalnızca Claude modelleri denendi. Başka modeller için bir şey söyleyemem.
 - Deneme siteleri henüz bu depoda değil. Aynı ölçümü birebir tekrarlamak şimdilik mümkün değil.
 
-Tekmil'in kendi kodunu denetleyen 335 otomatik test var. `npm test` ile çalıştırabilirsin.
+Tekmil'in kendi kodunu denetleyen 342 otomatik test var. `npm test` ile çalıştırabilirsin.
 
 ### Kararlılık ölçümü
 

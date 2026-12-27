@@ -53,7 +53,7 @@ Bir deneme kalsa da diğerleri çalışır; rapor hangi değerin neden kaldığ�
 | --- | --- |
 | `{"screen":"phone"}` | Ekranı `phone`, `tablet`, `desktop` veya `1440x900` gibi bir boyuta getirir; sığmayan içeriği bildirir |
 | `{"hover":{"button":"Menü"}}`, `{"press":"Enter"}`, `{"scroll":"bottom"}` | Üzerine gelir, tuşa basar, kaydırır |
-| `{"upload":{"field":"Belge","file":"ornek.pdf"}}` | Yükleme klasöründeki dosyayı ekler; klasör dışına çıkmaz |
+| `{"upload":{"field":"Belge","file":"ornek.pdf"}}` | Yükleme klasöründeki dosyayı ekler; klasör dışına çıkmaz. `.env`, anahtar ve gizli klasörlerdeki dosyaları yüklemez (`files.allowSecretUploads`) |
 | `{"download":{"link":"Rapor","name":"rapor"}}` | Dosyayı indirir ve yerini rapora yazar |
 | `{"frame":"Kart"}` | iframe içinde çalışır, içindeki çerçevelere de girilebilir; `main` sayfaya döner |
 | `{"click":{"button":"Kapat","near":"Ayşe Kaya"}}` | Aynı adlı düğmelerden, yanında bu yazı olanı seçer |
@@ -104,7 +104,7 @@ Yeni sekmede açılan sayfalar aynı sekmede sürdürülür. Ana sayfayla haberl
 
 Ekran, ağ ve sahte yanıt ayarları sayfa açan bir sonraki işte sıfırlanır.
 
-`run` seçenekleri: `saveAs` başarılı işi adıyla saklar, `saved` onu yeniden çalıştırır, `browsers` işi seçilen her tarayıcıda dener, farklı `session` adı verilen işler ayrı çerezlerle aynı anda yürür. Art arda yalnızca okunan sayfalar aynı girişle, en çok dördü birden açılır (`parallel.pages`, `1` yazılırsa kapanır). Aynı sitede tıklama ya da yazma yapıldıysa sayfalar sırayla açılır. Hiçbir şey göndermeyen, yalnızca arayan tekrarlar `repeat` içinde `lookupOnly: true` ile tıklama ve filtre içerse de aynı anda yürür. Panel en son başlayan işi gösterir. Saklanan işler, içindeki yazılarla birlikte düz metin olarak `~/.tekmil/jobs` klasöründe durur; şifre içeren işi saklama.
+`run` seçenekleri: `saveAs` başarılı işi adıyla saklar, `saved` onu yeniden çalıştırır, `browsers` işi seçilen her tarayıcıda dener, farklı `session` adı verilen işler ayrı çerezlerle aynı anda yürür. Art arda yalnızca okunan sayfalar aynı girişle, en çok dördü birden açılır (`parallel.pages`, `1` yazılırsa kapanır). Aynı sitede tıklama ya da yazma yapıldıysa sayfalar sırayla açılır. Hiçbir şey göndermeyen, yalnızca arayan tekrarlar `repeat` içinde `lookupOnly: true` ile tıklama ve filtre içerse de aynı anda yürür. Panel en son başlayan işi gösterir. Saklanan işler, içindeki yazılarla birlikte düz metin olarak `~/.tekmil/jobs` klasöründe durur. Şifreler saklanmaz: yerlerine `{{Parola}}` gibi bir boşluk konur ve iş yeniden çalışırken değer `inputs` ile istenir. Şifre bir `repeat` adımının içindeyse iş hiç saklanmaz.
 
 ## Canlı izleme ve müdahale
 

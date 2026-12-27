@@ -156,7 +156,8 @@ const handlers: StepHandlers = {
       throw new MissingInput([target.field]);
     }
     session.errors.beginAction();
-    const { assigned } = await locate(session, target, (wanted) => session.callPage("prepareType", wanted, text));
+    const { assigned, isSecret } = await locate(session, target, (wanted) => session.callPage("prepareType", wanted, text));
+    if (isSecret && text) session.typedSecrets.add(text);
     if (!assigned) await session.replaceSelection(text, slowly);
     const actual = await session.callPage("typedValueMismatch", text);
     if (actual === "") throw new StepError(`Field "${target.field}" did not accept the text and is still empty${assigned ? "; write a date as 2027-01-31 and a time as 14:30" : ""}`);

@@ -45,11 +45,11 @@ export function createForm({ collapse, normalize }: Dom, { locate, rejection }: 
     input.focus();
     if (isAssigned(input)) {
       assignValue(input, input.type === "date" ? asDateValue(text) : text);
-      return { status: "found", assigned: true };
+      return { status: "found", assigned: true, isSecret: input.type === "password" };
     }
     if (typeof input.select === "function") input.select();
     else getSelection()?.selectAllChildren(element);
-    return { status: "found" };
+    return { status: "found", isSecret: input.type === "password" };
   }
 
   function emptyRequiredFields(submitter: Target): string[] {

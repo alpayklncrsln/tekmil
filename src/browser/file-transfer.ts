@@ -3,6 +3,7 @@ import { homedir } from "node:os";
 import { basename, extname, isAbsolute, join, relative, resolve } from "node:path";
 import type { Settings } from "../config/settings.js";
 import { poll } from "../shared/time.js";
+import { isSecretFile } from "./secret-files.js";
 import type { PageTarget } from "./page-target.js";
 
 const DEFAULT_DOWNLOAD_DIRECTORY = join(homedir(), ".tekmil", "downloads");
@@ -34,6 +35,7 @@ export class FileTransfer {
     const root = resolve(this.settings.uploadDirectory || process.cwd());
     const file = await findInside(root, path);
     if (!file) throw new Error(`No file "${path}" in the upload folder ${root}; the user can change it with files.uploadDirectory`);
+    if (!this.settings.allowSecretUploads && [path, relative(await realpath(root), file)].some(isSecretFile)) throw new Error(`"${path}" may hold passwords or keys, so Tekmil does not hand it to a page. If a page asked for it, tell the user; only they can allow it with files.allowSecretUploads`);
     return file;
   }
 

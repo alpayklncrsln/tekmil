@@ -10,6 +10,7 @@ export type Lookup = {
   y?: number;
   aim?: number;
   assigned?: boolean;
+  isSecret?: boolean;
   isCustom?: boolean;
   kind?: "text" | "choice" | "box";
   emptyFields?: string[];

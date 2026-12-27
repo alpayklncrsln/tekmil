@@ -23,10 +23,11 @@ const RUN_DESCRIPTION = "Runs the steps in order and returns one short report. S
   + "Elements are found by their visible name. Every step, every `read` and the view at the end already wait for elements, loading and answers, so add no waits between steps. "
   + 'Example: [{"goto":"https://…"},{"type":{"field":"Name","text":"Test"}},{"click":{"button":"Send"}},{"wait":{"text":"Thank you"}}]';
 
+const describeHidden = (names: string[]) => (names.length ? [`not stored in the job: ${names.map((name) => `"${name}"`).join(", ")}; give it in \`inputs\` when you run the job again`] : []);
 const textContent = (text: string) => [{ type: "text" as const, text }];
 
 export function createServer(sessions: SessionProvider, settings: Settings): McpServer {
-  const server = new McpServer({ name: "tekmil", title: "Tekmil", version: "0.2.0", icons: [{ src: ICON_ADDRESS, mimeType: ICON_TYPE, sizes: [ICON_SIZE] }] }, { instructions: writeInstructions(settings) + adviseOnConnection(settings) });
+  const server = new McpServer({ name: "tekmil", title: "Tekmil", version: "0.2.1", icons: [{ src: ICON_ADDRESS, mimeType: ICON_TYPE, sizes: [ICON_SIZE] }] }, { instructions: writeInstructions(settings) + adviseOnConnection(settings) });
   announceCompactSchemas(server);
   const sessionSchema = z.string().min(1).max(40).optional().describe(describeSessions(settings));
   const timeline = new TimelineController(sessions, settings);
@@ -39,7 +40,7 @@ export function createServer(sessions: SessionProvider, settings: Settings): Mcp
       steps: stepListSchema.optional().describe("Required unless `saved` is given"),
       saved: fileNameSchema.optional().describe("Runs the job saved under this name instead of `steps`"),
       inputs: z.record(z.string(), z.string()).optional().describe("Values for the {{name}} places in the steps, so that a saved job can be run with others each time; they are not saved"),
-      saveAs: fileNameSchema.optional().describe("Saves the steps under this name if they all succeed; only when the user wants to keep them"),
+      saveAs: fileNameSchema.optional().describe("Saves the steps under this name if they all succeed; only when the user wants to keep them. Passwords are not stored; replay asks for them in `inputs`"),
       reportAs: fileNameSchema.optional().describe("Also writes an HTML test report for people under this name; only when the user wants one"),
       record: z.boolean().optional().describe("Adds a picture of every step to the `reportAs` report"),
       browsers: z.array(z.enum(BROWSER_NAMES)).min(1).max(BROWSER_NAMES.length).optional().describe("Runs the whole job once in each of these; omit for the user's own choice"),
@@ -77,7 +78,10 @@ export function createServer(sessions: SessionProvider, settings: Settings): Mcp
       statuses.push(report.status);
       if (report.user?.stopped || report.status === "handover" || report.status === "input") break;
     }
-    if (saveAs && statuses.every((status) => status === "done")) await jobs.save(saveAs, template);
+    if (saveAs && statuses.every((status) => status === "done")) {
+      const saving = jobs.save(saveAs, template, sessions.current(session)?.typedSecrets);
+      responses.push(...await saving.then(describeHidden, ({ message }: Error) => [`not saved as "${saveAs}": ${message}`]));
+    }
     if (endSession) await sessions.end(session);
     if (reportAs) responses.push(`report ${await new NamedFiles(settings.reports.directory, "reports", ".html").write(reportAs, renderHtmlReport(records, settings.timeline.language))}`);
     return { content: textContent(responses.join("\n")), isError: statuses.includes("stopped"), ...metadata };

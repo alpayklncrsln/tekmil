@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Tekmil</title>
+<style>
+  :root { color-scheme: light dark; font: 14px/1.45 system-ui, sans-serif; --accent: #1f8a63; --line: #8883; --quiet: light-dark(#5b625f, #a3aba7); }
+  * { box-sizing: border-box; }
+  body { width: 340px; margin: 0; padding: 14px; font-size: 14px; }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 600; }
+  h2 { font-size: 12px; font-weight: 600; margin: 16px 0 6px; color: var(--quiet); }
+  p { margin: 0 0 8px; overflow-wrap: anywhere; white-space: pre-line; }
+  button, input { font: inherit; border-radius: 7px; border: 1px solid var(--line); padding: 7px 10px; }
+  input { width: 100%; background: transparent; color: inherit; }
+  button { cursor: pointer; background: transparent; color: inherit; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  button:disabled { opacity: .55; cursor: default; }
+  button.main { background: var(--accent); border-color: var(--accent); color: #fff; }
+  h3 { font-size: 12px; font-weight: 500; margin: 10px 0 2px; color: var(--quiet); overflow-wrap: anywhere; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  main > form, li form { display: grid; gap: 8px; }
+  .jobs { max-height: 260px; overflow-y: auto; }
+  .history li { border: 0; font-size: 12px; }
+  .history button { padding: 4px 0; }
+  .details { padding: 2px 0 6px 14px; }
+  .choice { display: flex; align-items: center; gap: 6px; }
+  .choice input { width: auto; margin: 0; }
+  .keep { justify-content: space-between; margin-top: 14px; font-size: 12px; }
+  select { font: inherit; color: inherit; background: light-dark(#fff, #1b1f1d); border: 1px solid var(--line); border-radius: 7px; padding: 4px 6px; }
+  .details button.link { padding: 2px 0; border: 0; color: light-dark(#1f8a63, #5fcda3); text-decoration: underline; }
+  .details p { font-size: 12px; margin-bottom: 4px; }
+  .row button:not(.main) { font-size: 13px; padding: 5px 9px; }
+  li { border-top: 1px solid var(--line); }
+  li > button { width: 100%; border: 0; border-radius: 0; padding: 9px 2px; text-align: left; overflow-wrap: anywhere; }
+  li form { padding: 2px 0 12px; }
+  label { display: grid; gap: 3px; font-size: 13px; }
+  .row { display: flex; gap: 8px; }
+  .quiet { color: var(--quiet); font-size: 13px; }
+  .problem { color: light-dark(#a8321f, #ff9b87); }
+  [hidden] { display: none !important; }
+</style>
+<header><img src="icons/icon-32.png" alt="" width="20" height="20"><span>Tekmil</span></header>
+<main id="view" aria-live="polite"></main>
+<script src="popup.js"></script>
+</html>

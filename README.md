@@ -56,13 +56,21 @@ It works with AI tools that support MCP, on your own computer, in Chrome, Edge, 
 - Firefox support is new and has gaps, such as `script` steps, touch gestures and slow networks. The extension for your own Firefox profile is experimental and must be loaded again each time Firefox starts. Safari is not supported. See the [full list](https://github.com/alpayklncrsln/tekmil/wiki/Limits).
 - The race and stability results below were measured on Windows 11 only. Expect rough edges on macOS and Linux.
 - On numbers that count up it may read a value in between. Before reading an important number, `wait` for the final result.
-- Connecting to your own Chrome or Brave profile through the extension is still experimental.
+- Connecting to your own Chrome or Brave profile through the extension is still experimental. From its button you can [record a job and run saved ones](https://github.com/alpayklncrsln/tekmil/wiki/Installation#english); the Firefox extension cannot do that yet.
 
 Setup, settings, examples and common problems are explained in the [wiki](https://github.com/alpayklncrsln/tekmil/wiki/Home#english). Every single step is in the [guide](docs/KILAVUZ.md), and the features with their tests are in the [roadmap](ROADMAP.md). These two are in Turkish for now.
 
 ## Installation
 
 You need Node.js 22 or later, and Chrome, Edge, Brave or Firefox. Tekmil uses your default browser unless you choose another one.
+
+```
+npx -y https://github.com/alpayklncrsln/tekmil/releases/latest/download/tekmil.tgz setup
+```
+
+This installs Tekmil into `~/.tekmil/app` introduces it to your browsers and adds it to Claude Code if you use it. For another AI tool it prints the settings to paste. Run the same command again to update.
+
+To build it from source instead:
 
 ```
 git clone https://github.com/alpayklncrsln/tekmil.git
@@ -79,7 +87,7 @@ pnpm install --frozen-lockfile
 pnpm run build
 ```
 
-There is no ready-made package yet, so you build it yourself as above. Then add it to the MCP settings of your AI tool:
+If you built it yourself, add it to the MCP settings of your AI tool:
 
 ```json
 {
@@ -129,7 +137,7 @@ The full tables and how everything was measured are in the [Turkish README](READ
 
 ### Stability
 
-368 automatic tests check Tekmil's own code. Run them with `npm test`.
+394 automatic tests check Tekmil's own code. Run them with `npm test`.
 
 `npm run stability` tries 12 difficult page patterns ten times under each of six conditions. The patterns include endless scrolling, late cookie notices, confirmation windows, unnamed buttons and rows that are redrawn all the time. There are 120 attempts per condition:
 

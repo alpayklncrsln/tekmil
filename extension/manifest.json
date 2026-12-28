@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Tekmil",
-  "version": "0.3.0",
-  "description": "Tekmil'in seçtiğin profilde, yalnızca kendi açtığı sekmelerde çalışmasını sağlar.",
+  "version": "0.4.0",
+  "description": "Tekmil'in seçtiğin profilde, kendi açtığı sekmelerde çalışmasını, iş kaydetmeni ve kayıtlı işleri çalıştırmanı sağlar.",
   "icons": {
     "16": "icons/icon-16.png",
     "32": "icons/icon-32.png",
@@ -12,11 +12,25 @@
   "minimum_chrome_version": "125",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAuj13mC7OmIkYcS/2w7AmJtbvL/FxczZv0Q1Zn/vQEECw4751NpGRvjYP2iRgVFT/NVSRm2lUvkicJcy7kxy1Qc5Y5mmrQU8HGTkGl2wvsowwlWuceisdplLqKeeLP0yL2CDQwk42hwFiTZDqx9M8w1xNIVi5lqtccuGjVxZuU2vjwMopqOE0q8XWg7x0PIdpbNFKoe6H2ugMLwOYBZymjo7mXPdFj+bQDARBxXjZL01eEDczQv5oLGHLR6K2krR3o7elLivN/p71n8h1bXpKddq9FztmA4xGxsqmf+21X7DAboMC9rPQyrfeATofdfhjRpoFBPe/BkjUAHsx7wAxUwIDAQAB",
   "permissions": [
-    "debugger"
+    "debugger",
+    "tabs",
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "nativeMessaging"
   ],
   "host_permissions": [
     "http://127.0.0.1/*"
   ],
+  "action": {
+    "default_title": "Tekmil",
+    "default_popup": "popup.html"
+  },
+  "commands": {
+    "_execute_action": {
+      "suggested_key": { "default": "Alt+Shift+K" }
+    }
+  },
   "background": {
     "service_worker": "background.js"
   }

@@ -56,13 +56,21 @@ MCP destekleyen yapay zekâ araçlarıyla, kendi bilgisayarında, Chrome, Edge, 
 - Firefox desteği yeni ve eksikleri var; örneğin `script` adımı, dokunma hareketleri ve yavaş ağ yok. Kendi Firefox profilin için olan eklenti deneme aşamasında ve Firefox her açıldığında yeniden yüklenmeli. Safari desteklenmez. [Tam liste](https://github.com/alpayklncrsln/tekmil/wiki/Limits) wiki'de.
 - Yarış ve kararlılık sonuçları yalnızca Windows 11'de ölçüldü. macOS ve Linux'ta pürüz çıkabilir.
 - Sayarak artan rakamlarda sayının ara halini okuyabilir. Önemli sayılarda okumadan önce `wait` ile sonucu bekle.
-- Kendi Chrome ya da Brave profiline eklentiyle bağlanma özelliği henüz deneme aşamasında.
+- Kendi Chrome ya da Brave profiline eklentiyle bağlanma özelliği henüz deneme aşamasında. Eklentinin düğmesinden [iş kaydedip kayıtlı işleri çalıştırabilirsin](https://github.com/alpayklncrsln/tekmil/wiki/Installation#türkçe); Firefox eklentisinde bu henüz yok.
 
 Kurulum, ayarlar, örnekler ve sık sorunlar [wiki'de](https://github.com/alpayklncrsln/tekmil/wiki/Home#türkçe) anlatılıyor. Bütün adımlar [kılavuzda](docs/KILAVUZ.md), özelliklerin testleri [yol haritasında](ROADMAP.md).
 
 ## Kurulum
 
 Node.js 22 veya üstü ile Chrome, Edge, Brave ya da Firefox gerekir. Başka birini seçmezsen Tekmil varsayılan tarayıcını kullanır.
+
+```
+npx -y https://github.com/alpayklncrsln/tekmil/releases/latest/download/tekmil.tgz setup
+```
+
+Bu komut Tekmil'i `~/.tekmil/app` klasörüne kurar, tarayıcılarına tanıtır, kullanıyorsan Claude Code'a da ekler. Başka bir yapay zekâ aracı için yapıştıracağın ayarı ekrana yazar. Güncellemek için aynı komutu yeniden çalıştır.
+
+Kaynak koddan derlemek istersen:
 
 ```
 git clone https://github.com/alpayklncrsln/tekmil.git
@@ -79,7 +87,7 @@ pnpm install --frozen-lockfile
 pnpm run build
 ```
 
-Henüz hazır paket yok, bu yüzden yukarıdaki gibi kendin derliyorsun. Sonra yapay zekâ aracının MCP ayarına ekle:
+Kendin derlediysen yapay zekâ aracının MCP ayarına ekle:
 
 ```json
 {
@@ -203,7 +211,7 @@ Token'da berabere. Paneldeki "Tekmil'siz" sayısı bu işte yaklaşık yüzde 41
 - Yalnızca Claude modelleri denendi. Başka modeller için bir şey söyleyemem.
 - Deneme siteleri henüz bu depoda değil. Aynı ölçümü birebir tekrarlamak şimdilik mümkün değil.
 
-Tekmil'in kendi kodunu denetleyen 368 otomatik test var. `npm test` ile çalıştırabilirsin.
+Tekmil'in kendi kodunu denetleyen 394 otomatik test var. `npm test` ile çalıştırabilirsin.
 
 ### Kararlılık ölçümü
 

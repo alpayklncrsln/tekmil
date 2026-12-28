@@ -1,4 +1,5 @@
 import type { Settings } from "../config/settings.js";
+import { isSecretName } from "../shared/mask.js";
 import { NamedFiles } from "../shared/named-files.js";
 import { fillPlaceholders, findPlaceholders } from "../shared/placeholders.js";
 import { JobSecrets } from "./job-secrets.js";
@@ -66,6 +67,24 @@ function parseMarks(content = "[]"): RememberedTarget[] {
   } catch {
     return [];
   }
+}
+
+export function askForSecrets(steps: Step[]): Step[] {
+  return steps.map((step) => {
+    if (!("type" in step) || step.type.text !== undefined || step.type.clear) return step;
+    const name = step.type.field.replace(/[^\p{L}\p{N}_ .-]/gu, "").trim() || "secret";
+    return { type: { ...step.type, text: `{{${name}}}` } };
+  });
+}
+
+export function leaveSecretsToBrowser(steps: Step[], inputs: Record<string, string>): Step[] {
+  return steps.map((step) => {
+    if (!("type" in step) || !step.type.text) return step;
+    const { text, ...typing } = step.type;
+    const [name, ...others] = findPlaceholders(text);
+    const isWholeSecret = name !== undefined && !others.length && text.replace(/^\{\{\s*|\s*\}\}$/g, "") === name && isSecretName(name);
+    return isWholeSecret && !inputs[name] ? { type: typing } : step;
+  });
 }
 
 export const findInputs = (steps: Step[]): string[] => findPlaceholders(steps.filter((step) => !("repeat" in step)));

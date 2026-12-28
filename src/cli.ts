@@ -22,6 +22,7 @@ import { Film } from "./tasks/film.js";
 import { askFirst, questionFor, requireAllowed } from "./tasks/job-permissions.js";
 import { RecordingAlbum } from "./tasks/recording.js";
 import { RunControl } from "./tasks/run-control.js";
+import { JobHistory } from "./tasks/job-history.js";
 import { fillInputs, findInputs, SavedJobs } from "./tasks/saved-jobs.js";
 import { collects, followChanges, NewsFinder, runCommand, watch } from "./watcher.js";
 import { stepListSchema, type Step } from "./tasks/steps.js";
@@ -128,6 +129,7 @@ async function main(): Promise<number> {
   const album = isRecorded ? new RecordingAlbum(settings.recording) : undefined;
   const film = video ? new Film(settings.recording) : undefined;
   const news = new NewsFinder();
+  const history = new JobHistory(settings);
   let isStopped = false;
   for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => {
     isStopped = true;
@@ -142,6 +144,7 @@ async function main(): Promise<number> {
     const report = await executeRun(sessions, run, false, browser);
     timeline?.complete(run, { steps }, report, "");
     changes.push(...control.changes);
+    if (saved) await history.add(saved, run, report);
     if (memory && report.status === "done") (await jobs.keep(saved!, template!, memory)).forEach((line) => console.log(line));
     return createRecord(name, steps, control, report, language, sessions.current());
   }

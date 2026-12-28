@@ -93,6 +93,7 @@
     "directory": "",
     "defaultPermission": "run",
     "repair": true,
+    "historyDays": 30,
     "permissions": {}
   },
   "notifications": {

@@ -72,6 +72,13 @@ export function createForm({ collapse, normalize }: Dom, { locate, rejection }: 
     return input.value ?? collapse(element.textContent);
   }
 
+  function fieldFilling(target: Target): "browser" | "typed" | "empty" {
+    const element = locate(target);
+    if (!(element instanceof Element)) return "empty";
+    if (element.matches(":autofill")) return "browser";
+    return (element as HTMLInputElement).value ? "typed" : "empty";
+  }
+
   function prepareUpload(target: Target): Lookup {
     const element = locate(target);
     if (!(element instanceof Element)) return element;
@@ -120,7 +127,7 @@ export function createForm({ collapse, normalize }: Dom, { locate, rejection }: 
     return { status: "found" };
   }
 
-  return { prepareType, prepareUpload, emptyRequiredFields, fieldContent, typedValueMismatch, selectOption, fieldKind, acceptsText, isAssigned };
+  return { prepareType, prepareUpload, emptyRequiredFields, fieldContent, fieldFilling, typedValueMismatch, selectOption, fieldKind, acceptsText, isAssigned };
 }
 
 export type Form = ReturnType<typeof createForm>;

@@ -7,7 +7,7 @@ import type { Step } from "../tasks/steps.js";
 import { describeStep, type Language } from "../timeline/step-label.js";
 
 export type RecordedStep = { label: string; state: StepState; durationMs: number; problems: string[] };
-export type RunRecord = { name: string; report: Report; steps: RecordedStep[]; durationMs: number; screenshot?: string; recording?: Recording };
+export type RunRecord = { name: string; report: Report; steps: RecordedStep[]; durationMs: number; screenshot?: string; recording?: Recording; video?: string };
 
 export async function createRecord(name: string, steps: Step[], control: RunControl, report: Report, language: Language, session?: Session): Promise<RunRecord> {
   const { states, durations, attempts } = control.progress;

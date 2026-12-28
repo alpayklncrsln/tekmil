@@ -81,7 +81,10 @@ export async function collectRows(session: Session, input: CollectInput, context
   const { control, data } = context;
   const { elementTimeoutMs, missingStableMs, waitTimeoutMs, pollIntervalMs: intervalMs } = session.settings.timing;
   let pattern: string | undefined;
-  const extract = () => session.callPage("extractRows", { like, pattern, table, rows: selector, columns });
+  const extract = async (): Promise<Row[] | null> => {
+    const rows = await session.callPage("extractRows", { like, pattern, table, rows: selector, columns });
+    return rows?.map((cells) => Object.fromEntries(cells)) ?? null;
+  };
   const hasRows = (rows: Row[] | null) => Boolean(rows?.length);
   const pages: SourcePage[] = [];
   let collected: Row[] = [];

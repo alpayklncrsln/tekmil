@@ -263,12 +263,36 @@ Varsayılan olarak kapalıdır ve yalnızca ayar dosyasından açılır; ajan a�
 
 ### Eklentiyle (deneme aşamasında)
 
-1. Kullanacağın Chrome profilinde `chrome://extensions` sayfasını (Brave'de `brave://extensions`) aç, **Geliştirici modu**nu aç, **Paketlenmemiş öğe yükle** ile bu projedeki `extension` klasörünü seç. Her profil için bir kez yapılır.
+1. Kullanacağın Chrome profilinde `chrome://extensions` sayfasını (Brave'de `brave://extensions`) aç, **Geliştirici modu**nu aç, **Paketlenmemiş öğe yükle** ile bu projedeki `extension` klasörünü seç. Tek satırla kurduysan klasör `~/.tekmil/app/node_modules/tekmil/extension` içindedir. Her profil için bir kez yapılır.
 2. `~/.tekmil/config.json` dosyasına şunu ekle: `{ "browser": { "connect": "extension" } }`
 3. Tekmil'i yeniden başlat, canlı paneli açtır ve üstteki **Profil** menüsünden profili seç. Sen seçmeden bağlanmaz, ajan da senin yerine seçemez.
 4. İş başlarken Chrome'da Tekmil'in izin sayfası açılır; 45 saniye içinde **İzin ver**'e bas.
 
-Eklenti yalnızca Tekmil'in açtığı sekmelere ve onlardan açılanlara erişir, öbür sekmelerini göstermez. Chrome bu sırada üstte "Tekmil bu tarayıcıda hata ayıklamaya başladı" şeridini gösterir; oradaki **İptal** bağlantıyı hemen keser.
+Eklenti yalnızca Tekmil'in açtığı sekmelere, onlardan açılanlara ve senin kayıt başlattığın sekmeye erişir; öbür sekmelerini göstermez. Chrome bu sırada üstte "Tekmil bu tarayıcıda hata ayıklamaya başladı" şeridini gösterir; oradaki **İptal** bağlantıyı hemen keser.
+
+#### Eklentiden iş kaydetme ve çalıştırma
+
+Tarayıcının araç çubuğundaki Tekmil düğmesine bas. Tekmil kendiliğinden başlar; yapay zekâ aracının açık olması gerekmez. Tarayıcıyı kapatınca ya da on dakika kullanmayınca kapanır. Tek satırlık kurulum bunu hazırlar. Kaynak koddan derlediysen proje klasöründe bir kez `node dist/src/bin.js extension` çalıştır. Güncellemeden sonra eklentiler sayfasında Tekmil'in yenile okuna bas.
+
+- **İş kaydetme:** sayfayı aç, bir ad yaz, **Kaydı başlat**'a bas. İşi bir kez yap, sonra **Bitir ve kaydet**'e bas. Tekmil şifreleri saklamaz. İş çalışırken şifre kutusunu boş bırakırsan tarayıcının o site için kayıtlı şifresi kullanılır; Tekmil şifreyi okumaz, yalnızca alanın dolduğuna bakar. Kayıtlı şifre yoksa durur ve sayfaya yazmanı ister. Birden çok hesabın varsa ve iş kullanıcı adını yazmıyorsa tarayıcının öne koyduğu hesap kullanılır.
+- **Kayıtlı işi çalıştırma:** listeden seç, istediği bilgileri doldur, **Çalıştır**'a bas. İş yeni sekmede yapılır, sonucu açık kalır. Ödemeden önce durup sana sorar.
+
+Aynı pencerede her iş için şunlar da var:
+
+- **Gruplar ve arama:** işler sitelere göre ayrılır, açık olan sitenin işleri üstte durur ve sayısı düğmede görünür. Pencereyi `Alt+Shift+K` ile aç, adın bir parçasını yaz, Enter'a basınca iş çalışır. Kısayolu `chrome://extensions/shortcuts` sayfasından değiştirebilirsin.
+- **Geçmiş:** son beş çalışma ve sonucun değişip değişmediği. İş çalışırken düğmede ilerlemesi görünür, iş bozulursa düğme kırmızı olur.
+- **Rehber:** adımları paylaşabileceğin bir sayfa olarak kaydeder.
+- **Çalışma ayrıntısı:** işin adına, sonra bir çalışmaya basınca adımları ve süreleri açılır. **Tam ayrıntı** aynı çalışmayı ayrı sayfada gösterir. Çalıştırmadan önce **Fotoğraf çek** ya da **Video kaydet** seçilirse onlar da o sayfada olur; fotoğraf ve videoda ekranda görünen her şey yer alır. Ne kadar saklanacağı pencerenin altındaki **Geçmiş süresi** ile seçilir; süreyi kısaltmak eskileri hemen siler.
+- **Playwright kodu:** işi Playwright testi olarak kaydeder. Karşılığı olmayan adımlar dosyada "Çevrilemedi" diye işaretlenir.
+
+Sayfada bir yeri seçip sağ tıklayınca iki seçenek daha çıkar:
+
+- **Bunu takip et:** o değeri okuyan bir iş kaydeder. Her çalıştırdığında değişip değişmediğini söyler. Kendiliğinden çalışmaz.
+- **Tabloyu Excel'e çıkar:** seçtiğin yerin bulunduğu tabloyu Excel'in açtığı bir CSV dosyası olarak kaydeder.
+
+Eklenti, açık sitenin işlerini sayabilmek için sekmelerinin adreslerine bakar. Adresler tarayıcının içinde kalır; Tekmil'e ya da yapay zekâya gönderilmez.
+
+Firefox eklentisinde bu düğme henüz yok. Linux'ta Snap ya da Flatpak ile kurulu tarayıcılar Tekmil'i kendileri başlatamayabilir.
 
 #### Firefox
 

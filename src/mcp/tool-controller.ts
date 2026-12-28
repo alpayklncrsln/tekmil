@@ -10,6 +10,7 @@ import { fileNameSchema, NamedFiles } from "../shared/named-files.js";
 import { RecordingAlbum } from "../tasks/recording.js";
 import { Film } from "../tasks/film.js";
 import { askFirst, requireAllowed } from "../tasks/job-permissions.js";
+import { JobHistory } from "../tasks/job-history.js";
 import { fillInputs, findInputs, SavedJobs } from "../tasks/saved-jobs.js";
 import { viewPage } from "../tasks/task-runner.js";
 import { describeStep } from "../timeline/step-label.js";
@@ -45,7 +46,7 @@ async function saveVideo(name: string, film: Film, { reports }: Settings): Promi
 const textContent = (text: string) => [{ type: "text" as const, text }];
 
 export function createServer(sessions: SessionProvider, settings: Settings, savedWork?: SavedWork): McpServer {
-  const server = new McpServer({ name: "tekmil", title: "Tekmil", version: "0.3.0", icons: [{ src: ICON_ADDRESS, mimeType: ICON_TYPE, sizes: [ICON_SIZE] }] }, { instructions: writeInstructions(settings, savedWork) + adviseOnConnection(settings) });
+  const server = new McpServer({ name: "tekmil", title: "Tekmil", version: "0.4.0", icons: [{ src: ICON_ADDRESS, mimeType: ICON_TYPE, sizes: [ICON_SIZE] }] }, { instructions: writeInstructions(settings, savedWork) + adviseOnConnection(settings) });
   announceCompactSchemas(server);
   const sessionSchema = z.string().min(1).max(40).optional().describe(describeSessions(settings));
   const timeline = new TimelineController(sessions, settings);
@@ -93,6 +94,7 @@ export function createServer(sessions: SessionProvider, settings: Settings, save
       const run = timeline.track(steps, { session, announce, recording: album?.open(), memory, film });
       signal.addEventListener("abort", () => run.control.apply({ action: "stop" }));
       const report = timeline.addReruns(await executeRun(sessions, run, includeView, browser, continues));
+      if (saved) await new JobHistory(settings).add(saved, run, report).catch(() => {});
       const response = `${browser ? `${browser}: ` : ""}${renderReport(report)}`;
       const request = index === 0 ? { steps: given, saved, inputs, session, browsers: browser && browsers, includeView, continues } : { continues: true };
       metadata = timeline.complete(run, request, report, response);

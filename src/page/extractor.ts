@@ -159,5 +159,5 @@ export function createExtractor({ collapse, normalize, textOf, isVisible, PRICE 
     return `it shows ${from}–${to} of ${all}${next ? `; add "next": ${JSON.stringify({ [kindOf(next)!]: nameOf(next) })} to collect the rest` : ""}`;
   }
 
-  return { listPattern, extractRows, describeOtherTables, suggestRows, describeParts, findRest };
+  return { listPattern, extractRows: (request: ExtractRequest) => extractRows(request)?.map((row) => Object.entries(row)) ?? null, describeOtherTables, suggestRows, describeParts, findRest };
 }

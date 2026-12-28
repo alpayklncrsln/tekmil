@@ -15,7 +15,7 @@ export const FIREFOX_EXTENSION_DIRECTORY = fileURLToPath(new URL("../../firefox-
 
 type ExtensionKind = { isOrigin(origin?: string): boolean; pageFor(address: string): string; needsBlankPage: boolean; installation: string };
 
-const EXTENSION_ORIGIN = `chrome-extension://${EXTENSION_ID}`;
+export const EXTENSION_ORIGIN = `chrome-extension://${EXTENSION_ID}`;
 const CONNECT_PATH = "/tekmil-connect";
 const BLANK_PATH = "/blank";
 const BLANK_PAGE = "<!doctype html><html><head><title></title></head><body></body></html>";

@@ -17,6 +17,7 @@ import { readDocument } from "./document-reader.js";
 import { checkLinks } from "./link-checker.js";
 import { handleLogin } from "./saved-logins.js";
 import { approvePayment, findPayment } from "./payment-approval.js";
+import { awaitBrowserPassword } from "./browser-password.js";
 import { reportConsole, reportTraffic, savePicture } from "./page-details.js";
 import { awaitAnswers, LONGEST_REQUEST_MS, readAnswer, readStableView, watchQuiet } from "./page-view.js";
 import type { Step } from "./steps.js";
@@ -166,9 +167,10 @@ const handlers: StepHandlers = {
 
   picture: (session, input, { data }) => savePicture(session, input, data),
 
-  async type(session, { text = "", clear, slowly, ...target }, { isTrial }) {
+  async type(session, { text = "", clear, slowly, ...target }, { isTrial, control }) {
     if (!text && !clear && !isTrial) {
-      await locate(session, target, (wanted) => session.callPage("prepareClick", wanted));
+      const { x, y } = await locate(session, target, (wanted) => session.callPage("prepareClick", wanted));
+      if (control.passwordQuestion) return awaitBrowserPassword(session, target, { x: x!, y: y! }, control, control.passwordQuestion);
       throw new MissingInput([target.field]);
     }
     session.errors.beginAction();

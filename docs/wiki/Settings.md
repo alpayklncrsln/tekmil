@@ -26,6 +26,7 @@ For an English live view:
 | `jobs.permissions` | `{}` | Per saved job: `"run"`, `"ask"` (asks you first) or `"never"`. Goes by the name of the job |
 | `jobs.defaultPermission` | `"run"` | The same for saved jobs not named above |
 | `jobs.repair` | `true` | Finds a renamed button or field by its identity in the page code and updates the saved job |
+| `jobs.historyDays` | `30` | How many days the runs of saved jobs are kept, at most the last 100 of each job; older ones are deleted with their pictures and video. `0` keeps nothing |
 | `behavior.confirmPayments` | `true` | Shows the amount and waits for your approval before a payment button is pressed |
 | `notifications.desktop` | `true` | `--notify` shows a desktop notification |
 | `notifications.url` | `""` | `--notify` also posts the text to this address, such as your own ntfy topic |
@@ -62,6 +63,7 @@ Tekmil ayar dosyası olmadan da çalışır. Bir şeyi değiştirmek için yaln�
 | `jobs.permissions` | `{}` | Kayıtlı işe göre: `"run"`, `"ask"` (önce sana sorar) ya da `"never"`. İşin adına bakar |
 | `jobs.defaultPermission` | `"run"` | Yukarıda adı geçmeyen kayıtlı işler için aynısı |
 | `jobs.repair` | `true` | Adı değişen düğme ya da alanı sayfa kodundaki kimliğinden bulur ve kayıtlı işi günceller |
+| `jobs.historyDays` | `30` | Kayıtlı işlerin çalışmaları kaç gün saklanır, iş başına en çok son 100; eskiler fotoğraf ve videolarıyla silinir. `0` hiç saklamaz |
 | `behavior.confirmPayments` | `true` | Ödeme düğmesine basmadan önce tutarı gösterir ve onayını bekler |
 | `notifications.desktop` | `true` | `--notify` masaüstü bildirimi gösterir |
 | `notifications.url` | `""` | `--notify` metni bu adrese de gönderir, örneğin kendi ntfy konuna |

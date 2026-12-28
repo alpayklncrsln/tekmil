@@ -160,6 +160,11 @@ export class Session {
     return this.evaluate(buildPageExpression(method, args, this.pageOptions), (params) => this.frame.evaluate(params));
   }
 
+  async readFilling(target: Target): Promise<ReturnType<PageApi["fieldFilling"]>> {
+    const { result } = await this.frame.evaluate({ expression: buildPageExpression("fieldFilling", [target], this.pageOptions), awaitPromise: true, returnByValue: true });
+    return result.value ?? "empty";
+  }
+
   async showsText(text: string): Promise<boolean> {
     if (await this.callPage("hasText", text)) return true;
     const expression = buildPageExpression("hasText", [text], this.pageOptions);

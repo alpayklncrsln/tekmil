@@ -28,7 +28,7 @@ export type RunCommand =
   | { action: "block" | "allow"; step: number }
   | { action: "answer"; text: string };
 
-export type RunOptions = { announce?: (index: number) => void; speed?: number; previousErrors?: ErrorEntry[]; recording?: Recording; evidence?: Evidence; memory?: TargetMemory; film?: Film };
+export type RunOptions = { announce?: (index: number) => void; speed?: number; previousErrors?: ErrorEntry[]; recording?: Recording; evidence?: Evidence; memory?: TargetMemory; film?: Film; passwordQuestion?: string };
 
 const RESPONSE_POLL_MS = 50;
 const VIEWER_PRESENCE_MS = 2_000;
@@ -47,6 +47,7 @@ export class RunControl implements Guard {
   readonly evidence?: Evidence;
   readonly memory?: TargetMemory;
   readonly film?: Film;
+  readonly passwordQuestion?: string;
   private announce?: (index: number) => void;
   private stopper = new AbortController();
   private current = 0;
@@ -57,13 +58,14 @@ export class RunControl implements Guard {
   private operatedBrowser = false;
   private tabInputAt?: number;
 
-  constructor(stepCount: number, private settings: Settings["control"], { announce, speed = 1, previousErrors = [], recording, evidence, memory, film }: RunOptions = {}) {
+  constructor(stepCount: number, private settings: Settings["control"], { announce, speed = 1, previousErrors = [], recording, evidence, memory, film, passwordQuestion }: RunOptions = {}) {
     this.announce = announce;
     this.previousErrors = previousErrors;
     this.recording = recording;
     this.evidence = evidence;
     this.memory = memory;
     this.film = film;
+    this.passwordQuestion = passwordQuestion;
     this.progress = { phase: "running", states: Array(stepCount).fill("waiting"), durations: Array(stepCount).fill(null), speed, attempts: this.attemptGroups };
   }
 

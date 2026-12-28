@@ -115,6 +115,7 @@ export const settingsSchema = z.strictObject({
     directory: z.string().default(""),
     defaultPermission: jobPermissionSchema.default("run"),
     repair: z.boolean().default(true),
+    historyDays: z.int().min(0).max(3_650).default(30),
     permissions: z.record(z.string(), jobPermissionSchema).default({}),
   }).prefault({}),
   notifications: z.strictObject({
@@ -160,9 +161,11 @@ export async function loadSettings(explicitPath = process.env.TEKMIL_CONFIG): Pr
   return result.data;
 }
 
-export async function saveBrowserSettings(changes: Partial<Settings["browser"]>, explicitPath = process.env.TEKMIL_CONFIG): Promise<void> {
+export const saveBrowserSettings = (changes: Partial<Settings["browser"]>, explicitPath?: string): Promise<void> => saveSettings("browser", changes, explicitPath);
+
+export async function saveSettings<K extends "browser" | "jobs">(section: K, changes: Partial<Settings[K]>, explicitPath = process.env.TEKMIL_CONFIG): Promise<void> {
   const path = explicitPath || DEFAULT_PATH;
   const settings = await readSettingsFile(explicitPath);
   await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, `${JSON.stringify({ ...settings, browser: { ...settings.browser, ...changes } }, null, 2)}\n`);
+  await writeFile(path, `${JSON.stringify({ ...settings, [section]: { ...settings[section], ...changes } }, null, 2)}\n`);
 }

@@ -1,4 +1,5 @@
 import type { Settings } from "../config/settings.js";
+import type { MessageSocket } from "../shared/socket-server.js";
 import { isFirefox } from "./browser-engine.js";
 import type { Browser } from "./browser.js";
 import { CdpClient } from "./cdp-client.js";
@@ -58,6 +59,10 @@ export class ConnectedBrowser implements BrowserHandle {
       client?.close();
       throw new Error(`Cannot connect to the user's browser at ${connect === AUTOMATIC ? address.host : connect}. ${HOW_TO_ALLOW}`, { cause: error });
     }
+  }
+
+  static overSocket(socket: MessageSocket, settings: Settings): ConnectedBrowser {
+    return new ConnectedBrowser(new CdpClient(socket, CONNECTION_LOST), settings);
   }
 
   private static async connectThroughExtension(settings: Settings, approvalTimeoutMs: number): Promise<ConnectedBrowser> {

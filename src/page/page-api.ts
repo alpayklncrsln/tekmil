@@ -49,9 +49,10 @@ export type PageApi = {
   fieldKind(target: Target): Lookup;
   pictureArea(request: { selector?: string; full?: boolean }): PictureArea | null;
   fieldContent(target: Target): string | null;
+  fieldFilling(target: Target): "browser" | "typed" | "empty";
   countVisible(selector: string): number;
   listPattern(like: string): string | null;
-  extractRows(request: ExtractRequest): Row[] | null;
+  extractRows(request: ExtractRequest): [string, string | null][][] | null;
   describeOtherTables(chosen: number): string | null;
   suggestRows(): string[];
   describeParts(rows: string): string;

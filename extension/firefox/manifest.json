@@ -1,7 +1,7 @@
 {
   "manifest_version": 2,
   "name": "Tekmil",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Tekmil'in seçtiğin profilde, yalnızca kendi açtığı sekmelerde çalışmasını sağlar.",
   "icons": {
     "16": "icons/icon-16.png",

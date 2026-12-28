@@ -27,7 +27,7 @@ let jobs: SavedJobs;
 
 before(async () => {
   directory = await mkdtemp(join(tmpdir(), "tekmil-capture-"));
-  jobs = new SavedJobs(directory);
+  jobs = new SavedJobs({ directory, defaultPermission: "run", repair: true, permissions: {} });
   [site, browser] = await Promise.all([startCaptureSite(), Browser.launch(settingsSchema.parse({ jobs: { directory } }))]);
 });
 beforeEach(async () => { session = await browser.openSession(); });

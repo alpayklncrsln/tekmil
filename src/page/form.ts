@@ -104,7 +104,7 @@ export function createForm({ collapse, normalize }: Dom, { locate, rejection }: 
   function selectOption(target: Target, option: string | string[]): Lookup {
     const element = locate(target);
     if (!(element instanceof Element)) return element;
-    if (element.localName !== "select") return isCustomList(element) ? { status: "found", isCustom: true } : rejection("unsupported", [element]);
+    if (element.localName !== "select") return isCustomList(element) || (element as HTMLInputElement).readOnly ? { status: "found", isCustom: true } : rejection("unsupported", [element]);
     const select = element as HTMLSelectElement;
     const options = [...select.options];
     const wanted = [option].flat().map(normalize);

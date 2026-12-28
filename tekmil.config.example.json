@@ -41,7 +41,8 @@
     "nameMatching": "exact",
     "newTabs": "follow",
     "confirmDialogs": "dismiss",
-    "allowScripts": true
+    "allowScripts": true,
+    "confirmPayments": true
   },
   "report": {
     "view": "onFailure",
@@ -81,6 +82,7 @@
     "maxWidth": 960,
     "quality": 60,
     "maxTotalMegabytes": 8,
+    "maxVideoMegabytes": 50,
     "maxAttempts": 3
   },
   "visual": {
@@ -88,7 +90,14 @@
     "tolerance": 0.001
   },
   "jobs": {
-    "directory": ""
+    "directory": "",
+    "defaultPermission": "run",
+    "repair": true,
+    "permissions": {}
+  },
+  "notifications": {
+    "desktop": true,
+    "url": ""
   },
   "timeline": {
     "enabled": true,

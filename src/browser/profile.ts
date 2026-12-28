@@ -5,6 +5,9 @@ import { join } from "node:path";
 const OWNED_PROFILE = /^tekmil-(\d+)-/;
 const SNAP_PROGRAM = /\/snap\/(?:bin\/)?([\w-]+)/;
 const LONGEST_LAUNCHER_BYTES = 4_096;
+const LANDING_DIRECTORY = "tekmil-downloads";
+
+export type BrowserProfile = { path: string; landingDirectory?: string };
 
 function isRunning(processId: number): boolean {
   try {
@@ -32,11 +35,11 @@ async function readStart(path: string): Promise<string> {
   }
 }
 
-async function findProfileRoot(executable: string): Promise<string> {
-  if (process.platform !== "linux") return tmpdir();
+async function findSnapRoot(executable: string): Promise<string | undefined> {
+  if (process.platform !== "linux") return undefined;
   const [target, start] = await Promise.all([realpath(executable).catch(() => executable), readStart(executable).catch(() => "")]);
   const snapName = findSnapName([executable, target], start);
-  if (!snapName) return tmpdir();
+  if (!snapName) return undefined;
   const root = join(homedir(), "snap", snapName, "common");
   await mkdir(root, { recursive: true });
   return root;
@@ -51,8 +54,10 @@ async function removeAbandonedProfiles(root: string): Promise<void> {
   await Promise.all(abandoned.map((name) => removeProfile(join(root, name), 0)));
 }
 
-export async function createProfile(executable: string): Promise<string> {
-  const root = await findProfileRoot(executable);
+export async function createProfile(executable: string): Promise<BrowserProfile> {
+  const snapRoot = await findSnapRoot(executable);
+  const root = snapRoot ?? tmpdir();
   void removeAbandonedProfiles(root);
-  return mkdtemp(join(root, `tekmil-${process.pid}-`));
+  const path = await mkdtemp(join(root, `tekmil-${process.pid}-`));
+  return { path, landingDirectory: snapRoot && join(path, LANDING_DIRECTORY) };
 }

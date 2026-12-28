@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { after, afterEach, before, beforeEach, test } from "node:test";
 import { Browser } from "../src/browser/browser.js";
 import type { Session } from "../src/browser/session.js";
@@ -44,6 +44,17 @@ test("attaches a file from the upload folder and refuses anything outside it", a
   for (const outside of ["../secret.txt", process.execPath]) {
     assert.match((await runTask(session, attach(outside))).reason!, /in the upload folder/);
   }
+});
+
+test("lets a confined browser download into its own folder and moves the file out", async () => {
+  const landing = join(directory, "landing");
+  session.files.landingDirectory = landing;
+  const { data, reason } = await runTask(session, [open("/files"), { download: { link: "Raporu indir", name: "report" } }]);
+  const path = String(data?.report).replace(/ \(7 bytes\)$/, "");
+  assert.equal(dirname(path), join(directory, "downloads"), reason);
+  assert.equal(await readFile(path, "utf8"), "ad,adet");
+  assert.deepEqual(await readdir(landing), []);
+  await rm(path);
 });
 
 test("downloads a file, never overwrites one, and says when none comes", async () => {

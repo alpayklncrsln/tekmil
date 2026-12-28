@@ -3,12 +3,13 @@ import { sleep } from "./shared/time.js";
 import type { Step } from "./tasks/steps.js";
 import type { RunRecord } from "./reporting/run-record.js";
 
-type WatchOptions = { everyMs: number; times: number; isStopped: () => boolean };
+type WatchOptions = { waitUntil: (startedAt: number) => number; startsNow: boolean; times: number; isStopped: () => boolean };
 
 const POLL_MS = 500;
 
+export const collects = (steps: Step[]): boolean => steps.some((step) => "collect" in step);
+
 export function followChanges(steps: Step[]): Step[] {
-  if (!steps.some((step) => "collect" in step)) throw new Error("--every needs a job with a `collect` step, whose rows are compared each time");
   return steps.map((step) => ("collect" in step ? { collect: { ...step.collect, compareWithLast: true } } : step));
 }
 
@@ -25,13 +26,18 @@ export class NewsFinder {
   }
 }
 
-export async function watch(check: () => Promise<string[]>, onNews: (news: string[]) => Promise<void>, { everyMs, times, isStopped }: WatchOptions): Promise<void> {
+export async function watch(check: () => Promise<string[]>, onNews: (news: string[]) => Promise<void>, { waitUntil, startsNow, times, isStopped }: WatchOptions): Promise<void> {
+  async function rest(until: number): Promise<void> {
+    while (!isStopped() && Date.now() < until) await sleep(Math.min(POLL_MS, until - Date.now()));
+  }
+
+  if (!startsNow) await rest(waitUntil(Date.now()));
   for (let round = 1; !isStopped(); round++) {
     const startedAt = Date.now();
     const news = await check();
     if (news.length) await onNews(news);
     if (round >= times) return;
-    while (!isStopped() && Date.now() - startedAt < everyMs) await sleep(Math.min(POLL_MS, everyMs));
+    await rest(waitUntil(startedAt));
   }
 }
 

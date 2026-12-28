@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, afterEach, before, beforeEach, test } from "node:test";
 import { Browser } from "../src/browser/browser.js";
-import type { Session } from "../src/browser/session.js";
+import type { LoginState, Session } from "../src/browser/session.js";
 import { settingsSchema } from "../src/config/settings.js";
+import { SavedLogins } from "../src/tasks/saved-logins.js";
 import type { Step } from "../src/tasks/steps.js";
 import { runTask } from "../src/tasks/task-runner.js";
 import { startFixtureSite, type FixtureSite } from "./support/fixture-site.js";
@@ -38,6 +39,23 @@ test("tests an API with the login of the browser", async () => {
   assert.equal(status, "done", reason);
   assert.match(String(data!.me), /^200, \d+ ms,\{"user":"me"/);
   assert.match((await runTask(session, [me({ contains: "yok" })])).reason!, /expected it to contain "yok"/);
+});
+
+test("keeps a login unreadable on disk and still opens those of earlier versions", async () => {
+  const folder = await mkdtemp(join(directory, "sealed-"));
+  const logins = new SavedLogins(folder);
+  const state = { cookies: [{ name: "sid", value: "çok-gizli-oturum" }] } as unknown as LoginState;
+  await logins.save("ada", state);
+  const read = () => readFile(join(folder, "ada.json"), "utf8");
+  assert.doesNotMatch(await read(), /sid|gizli/);
+  assert.deepEqual(await new SavedLogins(folder).load("ada"), state);
+  await writeFile(join(folder, "ada.json"), JSON.stringify(state));
+  assert.deepEqual(await logins.load("ada"), state);
+  assert.doesNotMatch(await read(), /gizli/);
+  const sealed = await read();
+  await writeFile(join(folder, "ada.json"), `${sealed.slice(0, -8)}AAAAAAA=`);
+  await assert.rejects(logins.load("ada"), /same user on the same computer/);
+  assert.deepEqual(await logins.list(), ["ada"]);
 });
 
 test("keeps a login for later sessions and signs out", async () => {

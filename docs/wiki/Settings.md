@@ -23,6 +23,12 @@ For an English live view:
 | `behavior.allowScripts` | `true` | `false` turns off the read-only `script` step |
 | `files.uploadDirectory` | `""` | Only files in this folder can be uploaded; when empty, the folder Tekmil runs in |
 | `files.allowSecretUploads` | `false` | `true` also lets secret files such as `.env` and keys be uploaded |
+| `jobs.permissions` | `{}` | Per saved job: `"run"`, `"ask"` (asks you first) or `"never"`. Goes by the name of the job |
+| `jobs.defaultPermission` | `"run"` | The same for saved jobs not named above |
+| `jobs.repair` | `true` | Finds a renamed button or field by its identity in the page code and updates the saved job |
+| `behavior.confirmPayments` | `true` | Shows the amount and waits for your approval before a payment button is pressed |
+| `notifications.desktop` | `true` | `--notify` shows a desktop notification |
+| `notifications.url` | `""` | `--notify` also posts the text to this address, such as your own ntfy topic |
 | `timing.elementTimeoutMs` | `5000` | How long to look for a button or field; raise it for slow sites |
 | `timing.navigationTimeoutMs` | `15000` | How long to wait for a page to open |
 | `parallel.pages` | `4` | How many read-only pages open at the same time |
@@ -53,6 +59,12 @@ Tekmil ayar dosyası olmadan da çalışır. Bir şeyi değiştirmek için yaln�
 | `behavior.allowScripts` | `true` | `false`, yalnızca okuyan `script` adımını kapatır |
 | `files.uploadDirectory` | `""` | Yalnızca bu klasördeki dosyalar yüklenir; boşsa Tekmil'in çalıştığı klasör |
 | `files.allowSecretUploads` | `false` | `true` olursa `.env` ve anahtar gibi gizli dosyalar da yüklenebilir |
+| `jobs.permissions` | `{}` | Kayıtlı işe göre: `"run"`, `"ask"` (önce sana sorar) ya da `"never"`. İşin adına bakar |
+| `jobs.defaultPermission` | `"run"` | Yukarıda adı geçmeyen kayıtlı işler için aynısı |
+| `jobs.repair` | `true` | Adı değişen düğme ya da alanı sayfa kodundaki kimliğinden bulur ve kayıtlı işi günceller |
+| `behavior.confirmPayments` | `true` | Ödeme düğmesine basmadan önce tutarı gösterir ve onayını bekler |
+| `notifications.desktop` | `true` | `--notify` masaüstü bildirimi gösterir |
+| `notifications.url` | `""` | `--notify` metni bu adrese de gönderir, örneğin kendi ntfy konuna |
 | `timing.elementTimeoutMs` | `5000` | Düğme ya da alanın ne kadar aranacağı; yavaş sitede artır |
 | `timing.navigationTimeoutMs` | `15000` | Sayfanın açılması için bekleme |
 | `parallel.pages` | `4` | Yalnızca okunan kaç sayfanın aynı anda açılacağı |

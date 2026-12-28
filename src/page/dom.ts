@@ -1,4 +1,5 @@
 export function createDom() {
+  const PRICE = /(?:[$€£₺]\s?\d[\d.,]*|\d[\d.,]*\s?(?:TL|TRY|USD|EUR|GBP|[$€£₺])(?![\p{L}]))/gu;
   const collapse = (text: string | null | undefined) => (text ?? "").replace(/\s+/g, " ").trim();
   const normalize = (text: string) => collapse(text).replace(/[İIı]/g, "i").toLowerCase().replace(/[\s*:]+$/, "");
   const shorten = (text: string, length: number) => (text.length > length ? `${text.slice(0, length - 1)}…` : text);
@@ -13,7 +14,7 @@ export function createDom() {
       element.shadowRoot ? [element, ...allElements(element.shadowRoot)] : [element]);
   }
 
-  return { collapse, normalize, shorten, textOf, isHeading, isVisible, allElements };
+  return { collapse, normalize, shorten, textOf, isHeading, isVisible, allElements, PRICE };
 }
 
 export type Dom = ReturnType<typeof createDom>;

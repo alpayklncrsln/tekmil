@@ -40,12 +40,16 @@ It works with AI tools that support MCP, on your own computer, in Chrome, Edge, 
 - Shows the browser live in a side panel.
 - You can pause the job, block a step or click on the page yourself.
 - When a value is missing it does not make one up; it stops and asks.
+- Before it presses a payment button it shows the amount and waits for your approval.
 
 **Testing**
 - Tries phone and tablet screens, slow networks, being offline and fake server answers.
 - Checks accessibility, loading speed, visual changes and broken links.
 - Reports page errors with the step they appeared in and the source line.
-- Runs saved jobs from the command line without an AI and writes HTML and JUnit reports.
+- Repeats a saved job without an AI: one command, once or for every row of a file. You choose which saved jobs may run, ask first or never run.
+- Runs saved jobs at set times, sends a notification, and records a video when you ask for one.
+- Mends a saved job when a button or field was only renamed.
+- Writes HTML and JUnit reports from the command line.
 
 **Limits**
 - It does not try to get past bot protection or CAPTCHAs. It stops there and says why.
@@ -125,7 +129,7 @@ The full tables and how everything was measured are in the [Turkish README](READ
 
 ### Stability
 
-343 automatic tests check Tekmil's own code. Run them with `npm test`.
+368 automatic tests check Tekmil's own code. Run them with `npm test`.
 
 `npm run stability` tries 12 difficult page patterns ten times under each of six conditions. The patterns include endless scrolling, late cookie notices, confirmation windows, unnamed buttons and rows that are redrawn all the time. There are 120 attempts per condition:
 

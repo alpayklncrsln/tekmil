@@ -14,7 +14,7 @@ const toFileName = (name: string) => name.replace(FORBIDDEN_CHARACTERS, "_").tri
 export const fileNameSchema = z.string().regex(/^[\p{L}\p{N}][\p{L}\p{N} _-]{0,59}$/u, "Use letters, numbers, spaces, - and _");
 
 export class NamedFiles {
-  private directory: string;
+  readonly directory: string;
 
   constructor(directory: string, defaultFolder: string, private extension: string) {
     this.directory = directory || join(homedir(), ".tekmil", defaultFolder);

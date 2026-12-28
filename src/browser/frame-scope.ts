@@ -15,6 +15,13 @@ function findFrames(name: string): HTMLIFrameElement[] {
   return [...document.querySelectorAll<HTMLIFrameElement>("iframe,frame")].filter((frame) => describe(frame).some((text) => text.toLowerCase().includes(wanted)));
 }
 
+function findShownFrames(): HTMLIFrameElement[] {
+  return [...document.querySelectorAll<HTMLIFrameElement>("iframe,frame")].filter((frame) => {
+    const { width, height } = frame.getBoundingClientRect();
+    return width > 1 && height > 1 && frame.checkVisibility({ visibilityProperty: true });
+  });
+}
+
 function showPoint(this: HTMLIFrameElement, x: number, y: number): { x: number; y: number } {
   const measure = () => {
     const { left, top } = this.getBoundingClientRect();
@@ -82,6 +89,20 @@ export class FrameScope {
     return point;
   }
 
+  someInner(isMatch: (evaluate: (params: object) => Promise<any>) => Promise<boolean>): Promise<boolean> {
+    return this.someWithin(isMatch, this.entered);
+  }
+
+  private async someWithin(isMatch: (evaluate: (params: object) => Promise<any>) => Promise<boolean>, parent?: EnteredFrame, depth = 0): Promise<boolean> {
+    for (let index = 0; index < MAX_SEARCHED_FRAMES; index++) {
+      const child = await this.locate(`(${findShownFrames})()[${index}]`, "", parent);
+      if (!child) return false;
+      if (await isMatch((params) => this.evaluateIn(child, params)).catch(() => false)) return true;
+      if (depth < MAX_DEPTH && await this.someWithin(isMatch, child, depth + 1).catch(() => false)) return true;
+    }
+    return false;
+  }
+
   private async findDeep(name: string, parent?: EnteredFrame, depth = 0): Promise<EnteredFrame | undefined> {
     const direct = await this.find(name, parent);
     if (direct || depth === MAX_DEPTH) return direct;
@@ -94,8 +115,12 @@ export class FrameScope {
     return undefined;
   }
 
-  private async find(name: string, parent?: EnteredFrame, index = 0): Promise<EnteredFrame | undefined> {
-    const { result } = await this.evaluateIn(parent, { expression: `(${findFrames})(${JSON.stringify(name)})[${index}]` });
+  private find(name: string, parent?: EnteredFrame, index = 0): Promise<EnteredFrame | undefined> {
+    return this.locate(`(${findFrames})(${JSON.stringify(name)})[${index}]`, name, parent);
+  }
+
+  private async locate(expression: string, name: string, parent?: EnteredFrame): Promise<EnteredFrame | undefined> {
+    const { result } = await this.evaluateIn(parent, { expression });
     if (!result.objectId) return undefined;
     const { node } = await this.sendTo(parent, "DOM.describeNode", { objectId: result.objectId });
     return { name, frameId: node.frameId, ownerId: result.objectId, parent };

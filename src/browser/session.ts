@@ -100,6 +100,7 @@ export class Session {
   }
 
   witness?: Witness;
+  onLocated?: (target: Target) => Promise<void>;
 
   get canOpenSiblings(): boolean {
     return !this.target.isInUserProfile && !this.hasConditions;
@@ -157,6 +158,12 @@ export class Session {
 
   callPage<K extends keyof PageApi>(method: K, ...args: Parameters<PageApi[K]>): Promise<Awaited<ReturnType<PageApi[K]>>> {
     return this.evaluate(buildPageExpression(method, args, this.pageOptions), (params) => this.frame.evaluate(params));
+  }
+
+  async showsText(text: string): Promise<boolean> {
+    if (await this.callPage("hasText", text)) return true;
+    const expression = buildPageExpression("hasText", [text], this.pageOptions);
+    return this.frame.someInner((evaluate) => this.evaluate(expression, evaluate));
   }
 
   private get pageOptions(): PageOptions {

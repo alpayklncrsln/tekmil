@@ -1,7 +1,7 @@
 import type { Session } from "../browser/session.js";
 import { Interruption } from "../shared/interruption.js";
-import { fillPlaceholders } from "../shared/placeholders.js";
-import { loadRows, saveResults, type RowResult } from "./input-rows.js";
+import { fillPlaceholders, findPlaceholders } from "../shared/placeholders.js";
+import { describeResult, loadRows, saveResults, type RowResult } from "./input-rows.js";
 import { performAll, type Perform } from "./nested-steps.js";
 import { StepError, type AttemptReport, type ReportData } from "./report.js";
 import type { AttemptGroup, RunControl } from "./run-control.js";
@@ -26,11 +26,9 @@ async function findFailure(session: Session, steps: Step[], context: StepContext
   }
 }
 
-const asCells = (data: ReportData): RowResult => Object.fromEntries(Object.entries(data).map(([name, content]) => [name, [content].flat().join(" | ")]));
-
 export async function repeatSteps(session: Session, { steps, times, values, from, only, waitMs = 0, lookupOnly = false }: RepeatInput, context: StepContext, run: Perform): Promise<void> {
   const { control } = context;
-  const rows = from === undefined ? undefined : await loadRows(session, from, steps);
+  const rows = from === undefined ? undefined : await loadRows(from, findPlaceholders(steps).filter((name) => name !== "attempt"), (file) => session.files.resolveUpload(file));
   const inputs = rows ?? values ?? Array<undefined>(times!).fill(undefined);
   const chosen = [...inputs.entries()].filter(([index]) => only?.includes(index + 1) ?? true);
   if (!chosen.length) throw new StepError(`There are only ${inputs.length} attempts, none of those in \`only\``);
@@ -52,7 +50,7 @@ export async function repeatSteps(session: Session, { steps, times, values, from
     const attempt = index + 1;
     if (reason === undefined) group.passed++;
     else group.failures.push({ attempt, value: rows ? undefined : value, reason });
-    if (rows) results.push({ ...rows[index], ...asCells(data), "tekmil row": String(attempt), "tekmil result": reason ?? "done" });
+    if (rows) results.push(describeResult(rows[index], attempt, data, reason));
     else if (Object.keys(data).length) group.data.push({ attempt, ...data });
   }
 
@@ -85,7 +83,7 @@ export async function repeatSteps(session: Session, { steps, times, values, from
       }
     }
   } finally {
-    if (results.length) group.results = await saveResults(session, from!, results);
+    if (results.length) group.results = await saveResults(session.settings.data.directory, from!, results);
   }
   if (group.failures.length) throw new StepError(`${group.failures.length} of ${group.total} attempts failed${abandoned}`);
 }

@@ -1,4 +1,4 @@
-import { mkdir, realpath, rename, stat } from "node:fs/promises";
+import { copyFile, mkdir, realpath, rename, rm, stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { basename, extname, isAbsolute, join, relative, resolve } from "node:path";
 import type { Settings } from "../config/settings.js";
@@ -19,7 +19,18 @@ async function findInside(directory: string, path: string): Promise<string | und
   return position.startsWith("..") || isAbsolute(position) ? undefined : file;
 }
 
+async function moveFile(from: string, to: string): Promise<void> {
+  try {
+    await rename(from, to);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "EXDEV") throw error;
+    await copyFile(from, to);
+    await rm(from, { force: true });
+  }
+}
+
 export class FileTransfer {
+  landingDirectory?: string;
   private download?: Download;
 
   constructor(private target: PageTarget, private settings: Settings["files"]) {
@@ -50,9 +61,10 @@ export class FileTransfer {
   async receive(start: () => Promise<void>, startTimeoutMs: number, isCancelled: () => void): Promise<string> {
     this.target.requireOwnProfile("The download step");
     const directory = this.downloadDirectory;
-    await mkdir(directory, { recursive: true });
+    const landing = this.landingDirectory ?? directory;
+    await Promise.all([directory, landing].map((path) => mkdir(path, { recursive: true })));
     this.download = undefined;
-    await this.target.configureBrowser("Browser.setDownloadBehavior", { behavior: "allowAndName", downloadPath: directory, eventsEnabled: true });
+    await this.target.configureBrowser("Browser.setDownloadBehavior", { behavior: "allowAndName", downloadPath: landing, eventsEnabled: true });
     try {
       await start();
       const observe = async () => {
@@ -61,23 +73,23 @@ export class FileTransfer {
       };
       if (!await poll(observe, { until: Boolean, timeoutMs: startTimeoutMs, intervalMs: POLL_MS })) throw new Error("No download started");
       await poll(observe, { until: (download) => download?.state !== "inProgress", timeoutMs: this.settings.downloadTimeoutMs, intervalMs: POLL_MS });
-      return await this.keep(directory);
+      return await this.keep(landing, directory);
     } finally {
       await this.target.configureBrowser("Browser.setDownloadBehavior", { behavior: "deny" });
     }
   }
 
-  private async keep(directory: string): Promise<string> {
+  private async keep(landing: string, directory: string): Promise<string> {
     const download = this.download as Download;
     if (download.state === "inProgress") throw new Error(`The download of ${download.suggestedName} did not finish within ${this.settings.downloadTimeoutMs} ms`);
     if (download.state === "canceled") throw new Error(`The browser cancelled the download of ${download.suggestedName}`);
-    const received = join(directory, download.guid);
+    const received = join(landing, download.guid);
     const name = basename(download.suggestedName).replace(/[<>:"/\\|?*\u0000-\u001f]/g, "_");
     const extension = extname(name);
     const wanted = join(directory, name);
     const isTaken = await stat(wanted).then(() => true, () => false);
     const path = isTaken ? join(directory, `${basename(name, extension)}-${download.guid.slice(0, 8)}${extension}`) : wanted;
-    await rename(received, path);
+    await moveFile(received, path);
     return `${path} (${(await stat(path)).size} bytes)`;
   }
 }

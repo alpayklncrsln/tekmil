@@ -7,7 +7,7 @@ import { checkApi } from "./api-check.js";
 import { captureJob } from "./action-job.js";
 import { repeatSteps } from "./attempts.js";
 import { performAll } from "./nested-steps.js";
-import { MissingInput, StepError, type ReportData } from "./report.js";
+import { MissingInput, MissingTarget, StepError, type ReportData } from "./report.js";
 import type { RunControl } from "./run-control.js";
 import { compareWithBaseline } from "./visual-baselines.js";
 import { collectRows } from "./collector.js";
@@ -16,9 +16,11 @@ import { checkReference } from "./reference-check.js";
 import { readDocument } from "./document-reader.js";
 import { checkLinks } from "./link-checker.js";
 import { handleLogin } from "./saved-logins.js";
+import { approvePayment, findPayment } from "./payment-approval.js";
 import { reportConsole, reportTraffic, savePicture } from "./page-details.js";
 import { awaitAnswers, LONGEST_REQUEST_MS, readAnswer, readStableView, watchQuiet } from "./page-view.js";
 import type { Step } from "./steps.js";
+import type { TargetMemory } from "./target-memory.js";
 
 type StepName = Step extends infer S ? (S extends unknown ? keyof S : never) : never;
 type StepInput<K extends StepName> = Extract<Step, Record<K, unknown>>[K];
@@ -29,13 +31,15 @@ const LOOKUP_PROBLEMS: Record<Exclude<Lookup["status"], "found">, string> = {
   missing: "not found",
   ambiguous: "matches more than one element; add `near` with a text from the same row, or `nth`",
   disabled: "is disabled",
-  "read-only": "is read-only; click it and choose from what opens",
+  "read-only": "is read-only; click it and choose from what opens, or use `select` if that is a list",
   covered: "is covered by another element",
   unsupported: "does not support this action",
   "option-missing": "does not have that option",
 };
 
 const ASKS_BACK = /\?[\s\S]*\[button: [^\]]+\][\s\S]*\[button: /;
+const SENDING_KEY = /(?:^|\+)Enter$/i;
+const CONTAINERS = ["repeat", "when", "capture"];
 const OPTION_TIMEOUT_MS = 1_500;
 const TICK_ATTEMPTS = 3;
 const MAX_SCRIPT_RESULT = 3_000;
@@ -64,9 +68,11 @@ async function locate(session: Session, target: Target, lookUp: (target: Target)
   if (lookup.status !== "found") {
     const { status, closer, candidates } = lookup;
     const advice = closer ? `; if that is a notice, put this before the step: ${JSON.stringify({ when: { element: closer, steps: [{ click: closer }] } })}` : "";
-    throw new StepError(`${JSON.stringify(target)} ${LOOKUP_PROBLEMS[status]}${advice}`, candidates);
+    const problem = `${JSON.stringify(target)} ${LOOKUP_PROBLEMS[status]}${advice}`;
+    throw status === "missing" ? new MissingTarget(target, problem, candidates) : new StepError(problem, candidates);
   }
   session.witness?.located(target);
+  await session.onLocated?.(target);
   return lookup;
 }
 
@@ -78,11 +84,19 @@ async function findPoint(session: Session, target: Target): Promise<{ x: number;
   return { x: x!, y: y! };
 }
 
-async function clickTarget(session: Session, target: Target): Promise<string[]> {
+async function clickTarget(session: Session, target: Target, control: RunControl): Promise<string[]> {
   if (target.nth !== undefined) await awaitAnswers(session);
-  const deadline = Date.now() + session.settings.timing.elementTimeoutMs;
+  let deadline = Date.now() + session.settings.timing.elementTimeoutMs;
+  let approved: string | undefined;
   for (;;) {
     const { x, y, aim, emptyFields = [] } = await locate(session, target, (wanted) => session.callPage("aimClick", wanted));
+    const payment = await findPayment(session, target);
+    if (payment !== approved && payment !== undefined) {
+      await control.ask(payment);
+      approved = payment;
+      deadline = Date.now() + session.settings.timing.elementTimeoutMs;
+      continue;
+    }
     await session.click(x!, y!);
     const outcome = await session.callPage("clickOutcome", aim!).catch((error: unknown) => {
       if (error instanceof Interruption) throw error;
@@ -94,22 +108,22 @@ async function clickTarget(session: Session, target: Target): Promise<string[]> 
   }
 }
 
-async function chooseFromCustomList(session: Session, field: Target, option: string): Promise<void> {
+async function chooseFromCustomList(session: Session, field: Target, option: string, control: RunControl): Promise<void> {
   const choice = { element: option };
   const isOffered = (timeoutMs: number) => poll(() => session.callPage("hasElement", choice), { until: Boolean, timeoutMs, intervalMs: session.settings.timing.pollIntervalMs });
-  if (!await isOffered(0)) await clickTarget(session, field);
+  if (!await isOffered(0)) await clickTarget(session, field, control);
   if (!await isOffered(OPTION_TIMEOUT_MS)) {
     const { status } = await session.callPage("prepareType", field, "");
     if (status === "found") await session.replaceSelection(option);
   }
-  await clickTarget(session, choice);
+  await clickTarget(session, choice, control);
 }
 
 const handlers: StepHandlers = {
   goto: (session, url) => session.navigate(url),
 
-  async click(session, target, { isTrial }) {
-    const emptyFields = await clickTarget(session, target);
+  async click(session, target, { isTrial, control }) {
+    const emptyFields = await clickTarget(session, target, control);
     if (emptyFields.length && !isTrial) throw new MissingInput(emptyFields);
   },
 
@@ -132,7 +146,9 @@ const handlers: StepHandlers = {
     }
   },
 
-  async mouse(session, { on, ...options }) {
+  async mouse(session, { on, ...options }, { control }) {
+    await findPoint(session, on);
+    await approvePayment(session, control, on);
     const { x, y } = await findPoint(session, on);
     await session.click(x, y, options);
   },
@@ -164,15 +180,15 @@ const handlers: StepHandlers = {
     if (actual !== null) session.monitor.addNote(`Field "${target.field}" now contains "${actual}", not the typed text`);
   },
 
-  async select(session, { option, ...target }) {
+  async select(session, { option, ...target }, { control }) {
     session.errors.beginAction();
     const { isCustom } = await locate(session, target, (wanted) => session.callPage("selectOption", wanted, option));
     if (isCustom && Array.isArray(option)) throw new StepError(`Field "${target.field}" is a list of the site's own; choose its options one by one`);
-    if (isCustom) return chooseFromCustomList(session, target, option as string);
+    if (isCustom) return chooseFromCustomList(session, target, option as string, control);
     await session.settle();
   },
 
-  async tick(session, { on = true, ...target }) {
+  async tick(session, { on = true, ...target }, { control }) {
     const wanted = on ? "checked" : "unchecked";
     await awaitAnswers(session);
     const { elementTimeoutMs: timeoutMs, pollIntervalMs: intervalMs, missingStableMs } = session.settings.timing;
@@ -182,7 +198,7 @@ const handlers: StepHandlers = {
       const state = await poll(readState, { until: (content) => content !== null, timeoutMs, intervalMs });
       if (state === wanted) return;
       if (state !== "checked" && state !== "unchecked") throw new StepError(`Field "${target.field}" cannot be ticked`);
-      await clickTarget(session, target);
+      await clickTarget(session, target, control);
       const quietFor = watchQuiet(session);
       const check = async () => ({ isReached: await readState() === wanted, isQuiet: await quietFor() >= missingStableMs });
       const { isReached } = await poll(check, { until: ({ isReached, isQuiet }) => isReached || isQuiet, timeoutMs, intervalMs });
@@ -206,7 +222,10 @@ const handlers: StepHandlers = {
 
   dialog: async (session, answer) => session.monitor.answerNextDialog(answer),
 
-  press: (session, key) => session.pressKey(key),
+  async press(session, key, { control }) {
+    if (SENDING_KEY.test(key)) await approvePayment(session, control);
+    await session.pressKey(key);
+  },
 
   hold: (session, { key, ms }, { control }) => session.pressKey(key, () => control.rest(ms)),
 
@@ -304,7 +323,7 @@ const handlers: StepHandlers = {
       return lastView === previous && !session.errors.isAwaitingAnswer(LONGEST_REQUEST_MS);
     };
     const isMet = async () => {
-      if (text) return session.callPage("hasText", text);
+      if (text) return session.showsText(text);
       if (element) return isShown(session, element);
       if (message) return session.live.includes(message);
       if (url) return (await session.location()).url.includes(url);
@@ -326,7 +345,7 @@ const handlers: StepHandlers = {
     await awaitAnswers(session);
     const { waitTimeoutMs: timeoutMs, pollIntervalMs: intervalMs } = session.settings.timing;
     if (absent !== undefined) {
-      const isPresent = await poll(() => session.callPage("hasText", absent), { until: (present) => !present, timeoutMs, intervalMs });
+      const isPresent = await poll(() => session.showsText(absent), { until: (present) => !present, timeoutMs, intervalMs });
       if (isPresent) throw new StepError(`${JSON.stringify(absent)} should not be on the page, but it is`);
     } else if (field !== undefined) {
       const content = await poll(() => session.callPage("fieldContent", { field, nth }), { until: (current) => current === value, timeoutMs, intervalMs });
@@ -371,7 +390,27 @@ const handlers: StepHandlers = {
   repeat: (session, input, context) => repeatSteps(session, input, context, executeStep),
 };
 
-export function executeStep(session: Session, step: Step, context: StepContext): Promise<void> {
+function perform(session: Session, step: Step, context: StepContext): Promise<void> {
   const [name, input] = Object.entries(step)[0] as [StepName, never];
   return handlers[name](session, input, context);
+}
+
+async function performRepaired(session: Session, step: Step, context: StepContext, memory: TargetMemory): Promise<void> {
+  const { currentStep } = context.control;
+  session.onLocated = (target) => memory.note(session, currentStep, target);
+  try {
+    await perform(session, step, context);
+  } catch (error) {
+    if (!(error instanceof MissingTarget)) throw error;
+    const repaired = await memory.repair(session, currentStep, step, error.target);
+    if (!repaired) throw error;
+    await performRepaired(session, repaired, context, memory);
+  } finally {
+    session.onLocated = undefined;
+  }
+}
+
+export function executeStep(session: Session, step: Step, context: StepContext): Promise<void> {
+  const { memory } = context.control;
+  return memory && !CONTAINERS.some((kind) => kind in step) ? performRepaired(session, step, context, memory) : perform(session, step, context);
 }

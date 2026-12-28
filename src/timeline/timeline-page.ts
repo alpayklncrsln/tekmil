@@ -45,7 +45,7 @@ const STYLES = `
   #speed button:last-of-type { border-radius: 0 8px 8px 0; }
   #speed button[aria-pressed="true"] { background: var(--raised); color: var(--done); font-weight: 600; }
   #question { overflow-wrap: anywhere; }
-  #question-text { margin: 0; font-size: 15px; font-weight: 600; }
+  #question-text { margin: 0; font-size: 15px; font-weight: 600; white-space: pre-line; }
   #answer { width: 100%; min-height: 36px; margin-top: 8px; padding: 6px 10px; border: 1px solid var(--muted); border-radius: 8px; background: transparent; }
   ol { margin: 0; padding: 0; list-style: none; }
   li { position: relative; display: flex; align-items: flex-start; gap: 12px; min-height: 38px; padding: 0 0 12px 32px; cursor: pointer; animation: enter .3s ease-out; transition: color .25s; }

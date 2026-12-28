@@ -4,8 +4,10 @@ import { createControls } from "./controls.js";
 import { createDom } from "./dom.js";
 import { createExtractor } from "./extractor.js";
 import { createForm } from "./form.js";
+import { createIdentity } from "./identity.js";
 import { createLocator } from "./locator.js";
 import type { PageApi, PageOptions } from "./page-api.js";
+import { createPayment } from "./payment.js";
 import { createPointer } from "./pointer.js";
 import { createReader } from "./reader.js";
 import { createSnapshot } from "./snapshot.js";
@@ -23,6 +25,8 @@ const PAGE_SOURCE = `(options) => {${CORE_SOURCE}
     ...(${createSnapshot})(dom, controls, options),
     ...(${createPointer})(dom, locator, form),
     ...form,
+    ...(${createIdentity})(dom, controls, locator),
+    ...(${createPayment})(dom, controls, locator),
     ...(${createReader})(dom),
     ...(${createExtractor})(dom, controls),
     ...(${createAuditor})(dom, controls),

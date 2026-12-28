@@ -309,7 +309,9 @@ export const MAX_STEPS = 100;
 
 export const stepListSchema = z.array(stepSchema).min(1).max(MAX_STEPS);
 
-export function startsFresh([first]: Step[]): boolean {
+export function startsFresh(steps: Step[]): boolean {
+  const first = steps.find((step) => !("ask" in step));
+  if (!first) return false;
   if ("repeat" in first) return startsFresh(first.repeat.steps);
   return ["goto", "screen", "network", "mock", "environment", "login", "passkey", "clipboard", "socket"].some((kind) => kind in first);
 }

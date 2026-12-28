@@ -2,6 +2,8 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { loadSettings } from "./config/settings.js";
 import { SessionProvider } from "./mcp/session-provider.js";
 import { createServer } from "./mcp/tool-controller.js";
+import { SavedJobs } from "./tasks/saved-jobs.js";
+import { SavedLogins } from "./tasks/saved-logins.js";
 
 const settings = await loadSettings();
 const sessions = new SessionProvider(settings);
@@ -20,4 +22,5 @@ process.once("uncaughtException", (error) => {
   shutdown ??= sessions.close().finally(() => process.exit(1));
 });
 
-await createServer(sessions, settings).connect(new StdioServerTransport());
+const [jobs, logins] = await Promise.all([new SavedJobs(settings.jobs).describe(), new SavedLogins(settings.logins.directory).list()]);
+await createServer(sessions, settings, { jobs, logins }).connect(new StdioServerTransport());

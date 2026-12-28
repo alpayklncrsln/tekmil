@@ -5,7 +5,7 @@ Bütün araçlar, adımlar ve ayarlar. Kısa tanıtım için [README](../README.
 ## Araçlar
 
 - `run`: `steps` listesini yürütür. Adımlar: `goto`, `click`, `type`, `select`, `wait`, `read`, `ask`, `repeat` ve aşağıdaki test adımları.
-- `guide`: yapay zekâya bir iş türünün nasıl yaptırılacağını hazır örneklerle anlatır (`forms`, `lists`, `research`, `testing`, `network`, `devices`, `games`). Bağlanınca gelen kısa özet bu aracı tanıtır; ayrıntı yalnızca istenince okunur. Her örnek testte gerçek şemadan geçer ve her adım türü en az bir örnekte bulunur.
+- `guide`: yapay zekâya bir iş türünün nasıl yaptırılacağını hazır örneklerle anlatır (`forms`, `lists`, `research`, `testing`, `network`, `devices`, `details`, `games`). Bağlanınca gelen kısa özet bu aracı tanıtır; ayrıntı yalnızca istenince okunur. Her örnek testte gerçek şemadan geçer ve her adım türü en az bir örnekte bulunur.
 - `look`: açık sayfayı sade metin olarak döner. `picture: true` ile ekranın resmini döner; oyun, grafik ve harita gibi metinle okunamayan sayfalar içindir.
 - `inspect`: son rapordaki bir hatanın yığın izini ve sunucu yanıtını döner.
 
@@ -61,7 +61,7 @@ Bir deneme kalsa da diğerleri çalışır; rapor hangi değerin neden kaldığ�
 | `{"wait":{"text":"Kaydedildi","stableMs":1500}}` | Yazının çıkıp bu süre boyunca kalmasını bekler |
 | `{"drag":{"from":{"button":"A"},"to":{"button":"B"}}}` | Sürükleyip bırakır |
 | `{"request":{"url":"https://…","status":200}}` | API'yi tarayıcının oturumuyla dener; içerik ve süre de doğrulanabilir |
-| `{"login":{"save":"ali"}}` | Oturumu saklar; `use` geri açar, `clear` kapatır. Saklanan oturum şifre gibidir, bilgisayarda düz metin durur |
+| `{"login":{"save":"ali"}}` | Oturumu saklar; `use` geri açar, `clear` kapatır. Saklanan oturum bilgisayarda şifreli durur (AES-256). Anahtarı Windows'ta ve Mac'te işletim sistemi korur; Linux'ta yalnızca senin okuyabildiğin bir dosyadadır |
 | `{"environment":{"language":"de-DE","timezone":"…"}}` | Dil, saat dilimi, konum, koyu tema ve tarih dener |
 | `{"press":"Control+Shift+K"}` | Tuş birleşimine basar |
 | `{"document":{"name":"yontem","url":"https://…/makale.pdf","find":"örneklem"}}` | PDF'ten yalnızca aranan paragrafları sayfa numarasıyla okur; `pages` ile sayfa seçilir. Şifreli ve taranmış PDF okunmaz |
@@ -169,7 +169,47 @@ Dosya yerine kayıtlı bir işin adı da yazılabilir. İlk denemede kalıp tekr
 
 - Görüntülerin toplamı varsayılan olarak 8 MB'ı geçmez. Sınır aşılınca önce aynı adımın tekrar görüntüleri çıkarılır, kalan adımın görüntüsü en sona saklanır.
 - `repeat` içinde yalnızca ilk 3 denemenin ve ilk 3 kalan denemenin görüntüsü alınır. Eksik görüntü sayısı raporda yazar. Sınırlar `recording` ayarlarından değişir.
+- `--video film.webm` (ajan için `videoAs`) işin videosunu da kaydeder. Uzun beklemeler kısaltılır. Ajana yalnızca dosyanın yolu döner. Üst sınır 50 MB'tır (`recording.maxVideoMegabytes`).
 - Şifre alanları nokta olarak görünür; bunun dışında kayıt sayfada ne varsa onu gösterir. Raporu paylaşmadan önce kişisel bilgi içerip içermediğine bak.
+
+### Kayıtlı işi tekrarlamak
+
+Ajana bir işi yaptırıp kaydettirirsen (`saveAs`), sonra yapay zekâ olmadan tek komutla tekrarlarsın. Komutun tamamını kayıt sonunda ajan da söyler.
+
+```
+node dist/src/cli.js --list
+node dist/src/cli.js "fatura" --input Ad=Ada
+node dist/src/cli.js "fatura" --from musteriler.csv
+node dist/src/cli.js "fatura" --input Ad=Ada --watch
+```
+
+- `--list` kayıtlı işleri ve istedikleri değerleri yazar.
+- `--from` işi CSV ya da Excel dosyasının her satırı için bir kez yapar. İşteki `{{Ad}}` yerine dosyanın `Ad` sütunu gelir. Her satırın sonucu yeni bir CSV dosyasına yazılır, senin dosyan değişmez.
+- `--watch` canlı izleme ekranını tarayıcında açar; işi durdurabilir ve araya girebilirsin.
+- İşin okuduğu değerler ekrana yazılır.
+
+### Site değişince kayıtlı işi onarmak
+
+Tekmil bir işi kaydederken düğme ve alanların sayfa kodundaki kimliğini de saklar: `id`, `name`, test etiketi ya da bağlantı adresi. "Gönder" düğmesinin adı "Yolla" olursa aynı kimliği taşıyan tek düğmeyi bulur, onu kullanır ve raporda söyler. İşin tamamı başarılı olursa kayıtlı iş yeni adla güncellenir.
+
+- Kimlik de değiştiyse, birden çok öğeye uyuyorsa ya da yeni ad silme, iptal, onay veya ödeme anlamı taşıyorsa iş durur. Tekmil tahmin etmez.
+- Kayıt sırasında kimliği olmayan öğeler onarılamaz.
+- Eski kayıtlı işler ilk başarılı tekrarda kimlikleri öğrenir.
+- `jobs.repair: false` bunu kapatır.
+
+### Ödemeden önce onay
+
+Bir adım "Ödemeyi tamamla" ya da "Siparişi onayla" gibi bir düğmeye basacaksa Tekmil durur. Canlı izleme ekranında siteyi, düğmeyi ve sayfadaki tutarları gösterir, sen Devam et'e basmadan ilerlemez. Sen düşünürken tutar değişirse yeniden sorar. Canlı ekran açık değilse iş ödemeden durur.
+
+"Satın al" gibi sepete de ekleyebilen adlarda yalnızca sayfada kart alanı ya da kayıtlı kart varsa sorar. Düğme adları Türkçe ve İngilizce tanınır. Başka bir dilde ya da alışılmadık adlı bir düğmeyi kaçırabilir; bu yüzden tek güvencen olmasın. `behavior.confirmPayments: false` bunu kapatır.
+
+### Hangi iş izinsiz çalışmasın
+
+```json
+{ "jobs": { "defaultPermission": "run", "permissions": { "fatura": "ask", "hesap sil": "never" } } }
+```
+
+`run` sormadan çalıştırır, `ask` önce senden onay ister, `never` hiç çalıştırmaz. Onay canlı izleme ekranında ya da terminalde verilir; ikisi de yoksa iş çalışmaz. İzin işin adına bakar: aynı adımlar başka adla ya da doğrudan gönderilirse bu ayar onu durdurmaz.
 
 ### Zamanlanmış takip
 
@@ -178,6 +218,24 @@ node dist/src/cli.js fiyat.json --every 60 --then "node haber-ver.js"
 ```
 
 `collect` adımı olan işi belirtilen dakikada bir çalıştırır ve sonucu öncekiyle karşılaştırır. Değişiklik yoksa hiçbir şey yazmaz ve yapay zekâyı çağırmaz. Değişince farkı ekrana yazar; `--then` verildiyse o komutu çalıştırır ve farkı standart girdisinden verir. `--times` kaç kez bakılacağını sınırlar. Takip, komut açık kaldığı sürece çalışır.
+
+### Belli saatte çalıştırma
+
+```
+node dist/src/cli.js "rapor" --at 09:00,18:30 --on mon,tue,wed,thu,fri --notify
+```
+
+`--at` her işi verilen saatlerde çalıştırır ve sonucunu yazar. `--on` günleri seçer; yazılmazsa her gün çalışır. Komut açık ve bilgisayar uyanık kalmalıdır; kaçan saat sonradan çalıştırılmaz. `--at` ile `--every` birlikte kullanılmaz. `--retries` ikisinde de geçerlidir.
+
+### Bildirim
+
+`--notify` iş bitince masaüstü bildirimi gösterir; `--every` ile yalnızca bir şey değişince. Telefona da gelsin istersen düz metin kabul eden bir adres yaz, örneğin kendi [ntfy](https://ntfy.sh) konun:
+
+```json
+{ "notifications": { "desktop": true, "url": "https://ntfy.sh/kimsenin-bilmedigi-bir-ad" } }
+```
+
+Bildirim, işin adını, sonucunu ve okuduğu değerleri taşır. Adresi yazarsan bunlar o hizmete gider; ntfy konusunun adını bilen herkes okuyabilir.
 
 Fark metni web sayfasından gelir. `--then` ile bir yapay zekâya veriyorsan onu talimat değil veri olarak ele almasını söyle.
 

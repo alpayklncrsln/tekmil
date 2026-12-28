@@ -17,6 +17,8 @@ export const browserSelectionSchema = z.enum(["default", ...BROWSER_NAMES]);
 export const WATCH_PLACES = ["browser", "panel", "both"] as const;
 export type WatchPlace = (typeof WATCH_PLACES)[number];
 
+const jobPermissionSchema = z.enum(["run", "ask", "never"]);
+
 export const settingsSchema = z.strictObject({
   browser: z.strictObject({
     name: browserSelectionSchema.default("default"),
@@ -61,6 +63,7 @@ export const settingsSchema = z.strictObject({
     nameMatching: z.enum(["exact", "contains"]).default("exact"),
     newTabs: z.enum(["follow", "ignore"]).default("follow"),
     allowScripts: z.boolean().default(true),
+    confirmPayments: z.boolean().default(true),
     confirmDialogs: z.enum(["dismiss", "accept"]).default("dismiss"),
   }).prefault({}),
   report: z.strictObject({
@@ -101,6 +104,7 @@ export const settingsSchema = z.strictObject({
     maxWidth: z.int().min(200).max(4_000).default(960),
     quality: z.int().min(1).max(100).default(60),
     maxTotalMegabytes: z.number().positive().max(100).default(8),
+    maxVideoMegabytes: z.number().positive().max(500).default(50),
     maxAttempts: z.int().min(0).default(3),
   }).prefault({}),
   visual: z.strictObject({
@@ -109,6 +113,13 @@ export const settingsSchema = z.strictObject({
   }).prefault({}),
   jobs: z.strictObject({
     directory: z.string().default(""),
+    defaultPermission: jobPermissionSchema.default("run"),
+    repair: z.boolean().default(true),
+    permissions: z.record(z.string(), jobPermissionSchema).default({}),
+  }).prefault({}),
+  notifications: z.strictObject({
+    desktop: z.boolean().default(true),
+    url: z.union([z.literal(""), z.url({ protocol: /^https?$/ })]).default(""),
   }).prefault({}),
   timeline: z.strictObject({
     enabled: z.boolean().default(true),

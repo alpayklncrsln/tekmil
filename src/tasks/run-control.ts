@@ -4,9 +4,11 @@ import { sleep } from "../shared/time.js";
 import type { GivenAnswer } from "./late-answer.js";
 import type { ErrorEntry } from "./diagnostics.js";
 import type { Evidence } from "./evidence.js";
+import type { Film } from "./film.js";
 import type { StepView } from "./page-recorder.js";
 import type { Recording } from "./recording.js";
 import { StepError, type AttemptData, type ErrorComparison, type FailedAttempt, type UserActivity } from "./report.js";
+import type { TargetMemory } from "./target-memory.js";
 
 export type StepState = "waiting" | "active" | "done" | "failed" | "blocked";
 
@@ -26,7 +28,7 @@ export type RunCommand =
   | { action: "block" | "allow"; step: number }
   | { action: "answer"; text: string };
 
-export type RunOptions = { announce?: (index: number) => void; speed?: number; previousErrors?: ErrorEntry[]; recording?: Recording; evidence?: Evidence };
+export type RunOptions = { announce?: (index: number) => void; speed?: number; previousErrors?: ErrorEntry[]; recording?: Recording; evidence?: Evidence; memory?: TargetMemory; film?: Film };
 
 const RESPONSE_POLL_MS = 50;
 const VIEWER_PRESENCE_MS = 2_000;
@@ -43,6 +45,8 @@ export class RunControl implements Guard {
   readonly changes: string[] = [];
   recording?: Recording;
   readonly evidence?: Evidence;
+  readonly memory?: TargetMemory;
+  readonly film?: Film;
   private announce?: (index: number) => void;
   private stopper = new AbortController();
   private current = 0;
@@ -53,11 +57,13 @@ export class RunControl implements Guard {
   private operatedBrowser = false;
   private tabInputAt?: number;
 
-  constructor(stepCount: number, private settings: Settings["control"], { announce, speed = 1, previousErrors = [], recording, evidence }: RunOptions = {}) {
+  constructor(stepCount: number, private settings: Settings["control"], { announce, speed = 1, previousErrors = [], recording, evidence, memory, film }: RunOptions = {}) {
     this.announce = announce;
     this.previousErrors = previousErrors;
     this.recording = recording;
     this.evidence = evidence;
+    this.memory = memory;
+    this.film = film;
     this.progress = { phase: "running", states: Array(stepCount).fill("waiting"), durations: Array(stepCount).fill(null), speed, attempts: this.attemptGroups };
   }
 

@@ -189,7 +189,8 @@ export function runTask(
     session.sources.forget();
     if (startsFresh(steps)) await session.resetConditions();
     session.onUserInput = (changesPage) => control.noteTabInput(changesPage);
-    const execution = await execute(session, steps, control);
+    control.film?.start(session);
+    const execution = await execute(session, steps, control).finally(() => control.film?.stop(session));
     session.onUserInput = undefined;
     control.finish();
     const errors = await describeErrors(session, control);

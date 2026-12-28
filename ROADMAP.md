@@ -91,6 +91,10 @@ Bir özellik ancak kendi testi geçince "Eklendi" olur.
 | Resim kaydetme | Ekran, bütün sayfa veya tek parça | `test/details.test.ts` |
 | Sayfayı değiştirmeme | `script` yalnızca okur; sayfayı değiştirebilecek kodu tarayıcı reddeder | `test/efficiency.test.ts` |
 | Kaybolan tıklama | Sayfaya ulaşmayan tıklamayı yapılmış saymaz, yeniden dener | `test/details.test.ts` |
+| Ödeme onayı özeti | Ödeme düğmesinden önce durur, siteyi ve tutarı gösterir, onay bekler | `test/payment.test.ts` |
+| Kendini onaran kayıtlı iş | Adı değişen düğme ve alanı kimliğinden bulur, tahmin etmez | `test/repair.test.ts` |
+| Belli saatte çalıştırma ve bildirim | Kayıtlı işi saatinde yapar, sonucunu bildirir | `test/unattended.test.ts` |
+| Video | İstenince işin videosunu kaydeder | `test/unattended.test.ts` |
 
 ## Rakiplerle ölçüm
 
@@ -112,11 +116,9 @@ Bir özellik ancak kendi testi geçince "Eklendi" olur.
 
 | Sıra | Özellik | Ne sağlar |
 | --- | --- | --- |
-| 1 | Ödeme onayı özeti | Ödeme adımından önce kendiliğinden durur; ürünü, tutarı ve alıcıyı özet ekranında gösterir, kullanıcı onaylamadan ilerlemez |
-| 2 | Kalıcı iş geçmişi | Tekmil kapanıp açılınca eski işlerin sekmeleri geri gelir; şifreler kaydedilmez |
-| 3 | Hız | Rakiplere göre en geride kalınan yer |
-| 4 | Kendini onaran kayıtlı iş | Kayıtlı işi yapay zekâsız tekrarlar; sayfa değişince yalnızca bozulan adımı sorar |
-| 5 | Firefox'un eksikleri ve Safari | Firefox çalışıyor; `script`, dokunma ve yavaş ağ yok; kendi profil eklentisi deneme aşamasında ve imzasız. Safari ayrı bir bağlantı katmanı ister |
+| 1 | Kalıcı iş geçmişi | Tekmil kapanıp açılınca eski işlerin sekmeleri geri gelir; şifreler kaydedilmez |
+| 2 | Hız | Rakiplere göre en geride kalınan yer |
+| 3 | Firefox'un eksikleri ve Safari | Firefox çalışıyor; `script`, dokunma ve yavaş ağ yok; kendi profil eklentisi deneme aşamasında ve imzasız. Safari ayrı bir bağlantı katmanı ister |
 
 ## Neden bunlar
 

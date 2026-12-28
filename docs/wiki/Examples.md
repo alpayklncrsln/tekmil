@@ -66,6 +66,22 @@ One failed value does not stop the others. The report says which one failed and 
 node dist/src/cli.js login.json --html report.html --junit report.xml
 ```
 
+A job the agent saved can be repeated by its name. `--from` runs it once per row and writes the results into a new CSV; `--watch` opens the live view.
+
+```
+node dist/src/cli.js --list
+node dist/src/cli.js "invoice" --input Name=Ada --watch
+node dist/src/cli.js "invoice" --from customers.csv
+```
+
+`--at` runs a job at set times and `--every` looks for changes in a `collect` job every so many minutes; both work only while the command stays open. `--notify` tells you the outcome. `--video` records the run.
+
+```
+node dist/src/cli.js "report" --at 09:00,18:30 --on mon,fri --notify
+node dist/src/cli.js "prices" --every 60 --notify
+node dist/src/cli.js "invoice" --video invoice.webm
+```
+
 Real jobs that run on a live site: [scenarios/altintime](https://github.com/alpayklncrsln/tekmil/tree/main/scenarios/altintime). Every step type: [guide, in Turkish](https://github.com/alpayklncrsln/tekmil/blob/main/docs/KILAVUZ.md).
 
 ## Türkçe
@@ -132,6 +148,22 @@ Bir değerin kalması diğerlerini durdurmaz. Rapor hangisinin neden kaldığın
 
 ```
 node dist/src/cli.js login.json --html report.html --junit report.xml
+```
+
+Ajanın kaydettiği iş adıyla tekrarlanır. `--from` onu her satır için bir kez yapar ve sonuçları yeni bir CSV dosyasına yazar; `--watch` canlı izlemeyi açar.
+
+```
+node dist/src/cli.js --list
+node dist/src/cli.js "invoice" --input Name=Ada --watch
+node dist/src/cli.js "invoice" --from customers.csv
+```
+
+`--at` işi belli saatlerde çalıştırır, `--every` ise `collect` adımı olan bir işte belirtilen dakikada bir değişiklik arar; ikisi de komut açık kaldığı sürece çalışır. `--notify` sonucu bildirir. `--video` işin videosunu kaydeder.
+
+```
+node dist/src/cli.js "report" --at 09:00,18:30 --on mon,fri --notify
+node dist/src/cli.js "prices" --every 60 --notify
+node dist/src/cli.js "invoice" --video invoice.webm
 ```
 
 Canlı sitede çalışan gerçek işler: [scenarios/altintime](https://github.com/alpayklncrsln/tekmil/tree/main/scenarios/altintime). Bütün adımlar: [kılavuz](https://github.com/alpayklncrsln/tekmil/blob/main/docs/KILAVUZ.md).

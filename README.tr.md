@@ -40,12 +40,16 @@ MCP destekleyen yapay zekâ araçlarıyla, kendi bilgisayarında, Chrome, Edge, 
 - Tarayıcıyı yan panelde canlı gösterir.
 - İşi durdurabilir, bir adımı engelleyebilir veya sayfaya kendin tıklayabilirsin.
 - Bilmediği bir değer gerekince uydurmaz, durup sorar.
+- Ödeme düğmesine basmadan önce tutarı gösterir ve onayını bekler.
 
 **Test**
 - Telefon ve tablet ekranı, yavaş ağ, çevrimdışı durum ve sahte sunucu yanıtı dener.
 - Erişilebilirliği, açılış hızını, görünüm değişikliklerini ve kırık bağlantıları denetler.
 - Sayfadaki hataları, ortaya çıktıkları adımla ve kaynak satırıyla bildirir.
-- Kaydedilen işleri yapay zekâ olmadan komut satırından çalıştırır, HTML ve JUnit raporu yazar.
+- Kaydedilen işi yapay zekâ olmadan tek komutla tekrarlar; bir kez ya da bir dosyanın her satırı için. Hangi kayıtlı işin çalışacağını, hangisinin önce soracağını, hangisinin hiç çalışmayacağını sen seçersin.
+- Kayıtlı işi belli saatlerde çalıştırır, sonucu bildirir, istersen videosunu kaydeder.
+- Yalnızca adı değişen düğme ya da alan yüzünden bozulan kayıtlı işi kendisi onarır.
+- Komut satırından HTML ve JUnit raporu yazar.
 
 **Sınırları**
 - Bot korumalarını ve CAPTCHA'ları aşmaya çalışmaz. Böyle bir sayfada durur ve nedenini söyler.
@@ -199,7 +203,7 @@ Token'da berabere. Paneldeki "Tekmil'siz" sayısı bu işte yaklaşık yüzde 41
 - Yalnızca Claude modelleri denendi. Başka modeller için bir şey söyleyemem.
 - Deneme siteleri henüz bu depoda değil. Aynı ölçümü birebir tekrarlamak şimdilik mümkün değil.
 
-Tekmil'in kendi kodunu denetleyen 343 otomatik test var. `npm test` ile çalıştırabilirsin.
+Tekmil'in kendi kodunu denetleyen 368 otomatik test var. `npm test` ile çalıştırabilirsin.
 
 ### Kararlılık ölçümü
 

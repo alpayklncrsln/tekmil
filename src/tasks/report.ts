@@ -1,3 +1,5 @@
+import type { Target } from "../page/page-api.js";
+
 export type ReportData = Record<string, string | string[]>;
 
 export type PageView = { url: string; title: string; view: string };
@@ -33,6 +35,12 @@ export type Report = {
 export class StepError extends Error {
   constructor(message: string, readonly candidates?: string[]) {
     super(message);
+  }
+}
+
+export class MissingTarget extends StepError {
+  constructor(readonly target: Target, message: string, candidates?: string[]) {
+    super(message, candidates);
   }
 }
 

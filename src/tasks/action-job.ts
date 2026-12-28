@@ -25,7 +25,7 @@ export async function captureJob(session: Session, { saveAs, message }: { saveAs
   if (recorder.steps.length < 2) throw new StepError("The user did nothing that could be recorded, so no job was saved", notRecorded);
   const steps = stepListSchema.parse(recorder.steps.slice(0, MAX_STEPS));
   const left = recorder.steps.length - steps.length;
-  await new SavedJobs(jobs.directory).save(saveAs, steps);
+  await new SavedJobs(jobs).save(saveAs, steps);
   data[saveAs] = [
     `${steps.length} steps saved as the job "${saveAs}"`,
     ...steps.map((step) => describeStep(step, "en")),

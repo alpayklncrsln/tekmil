@@ -5,8 +5,7 @@ import { browserSelectionSchema, WATCH_PLACES, type Settings } from "../config/s
 import type { ErrorEntry } from "../tasks/diagnostics.js";
 import { Evidence } from "../tasks/evidence.js";
 import type { Report } from "../tasks/report.js";
-import type { Recording } from "../tasks/recording.js";
-import { RunControl } from "../tasks/run-control.js";
+import { RunControl, type RunOptions } from "../tasks/run-control.js";
 import { startsFresh, type Step } from "../tasks/steps.js";
 import { RunRegistry, type Run } from "../timeline/run-registry.js";
 import type { TimelineResult } from "../timeline/timeline-app.js";
@@ -60,17 +59,9 @@ export class TimelineController {
   }
 
   register(server: McpServer): void {
-    const { enabled, language, frameIntervalMs, pictures } = this.settings.timeline;
+    const { enabled, pictures } = this.settings.timeline;
     if (!enabled) return;
-    const page = renderTimelinePage({
-      language,
-      frameIntervalMs,
-      responseTimeoutMs: this.settings.control.responseTimeoutMs,
-      resultKey: TIMELINE_RESULT_KEY,
-      tools: TIMELINE_TOOL_NAMES,
-      protocolVersion: PROTOCOL_VERSION,
-      remoteKeys: NAMED_KEYS,
-    });
+    const page = this.renderPage();
     server.registerResource("timeline", RESOURCE_URI, { mimeType: RESOURCE_MIME_TYPE }, () => ({
       contents: [{ uri: RESOURCE_URI, mimeType: RESOURCE_MIME_TYPE, text: page }],
     }));
@@ -83,15 +74,6 @@ export class TimelineController {
       const { content, structuredContent } = await handle(input);
       return { content, structuredContent: { ...structuredContent, ...(this.watchServer?.isOpen && { isWatched: true }) } };
     }));
-    const watchServer = this.watchServer = new WatchServer({ watch: renderWatchPage(language), timeline: page }, this.runs, this.tools, {
-      describe: () => this.sessions.describeChoices(),
-      select: (name) => this.sessions.choose(name),
-      canShow: (session) => this.sessions.canShow(session),
-      show: (session) => this.sessions.show(session),
-    }, {
-      describe: () => (pictures === "never" ? undefined : this.takesPictures),
-      select: (isWanted) => this.choosePictures(isWanted),
-    }, { language, noteViewer: () => this.updateCards() });
     server.registerTool("watch", {
       description: WATCH_DESCRIPTION,
       inputSchema: {
@@ -103,17 +85,52 @@ export class TimelineController {
       if (browser) await this.sessions.selectBrowser(browser);
       if (where) await this.sessions.showIn(where);
       if (isWanted !== undefined) this.choosePictures(isWanted);
-      return { content: [{ type: "text", text: await watchServer.start() }] };
+      return { content: [{ type: "text", text: await this.openView() }] };
     });
   }
 
-  track(steps: Step[], { session, announce, recording }: { session?: string; announce?: (index: number) => void; recording?: Recording } = {}): Run {
+  get isWatched(): boolean {
+    return Boolean(this.watchServer?.isOpen);
+  }
+
+  openView(): Promise<string> {
+    this.watchServer ??= this.createWatchServer();
+    return this.watchServer.start();
+  }
+
+  private renderPage(): string {
+    const { language, frameIntervalMs } = this.settings.timeline;
+    return renderTimelinePage({
+      language,
+      frameIntervalMs,
+      responseTimeoutMs: this.settings.control.responseTimeoutMs,
+      resultKey: TIMELINE_RESULT_KEY,
+      tools: TIMELINE_TOOL_NAMES,
+      protocolVersion: PROTOCOL_VERSION,
+      remoteKeys: NAMED_KEYS,
+    });
+  }
+
+  private createWatchServer(): WatchServer {
+    const { language, pictures } = this.settings.timeline;
+    return new WatchServer({ watch: renderWatchPage(language), timeline: this.renderPage() }, this.runs, this.tools, {
+      describe: () => this.sessions.describeChoices(),
+      select: (name) => this.sessions.choose(name),
+      canShow: (session) => this.sessions.canShow(session),
+      show: (session) => this.sessions.show(session),
+    }, {
+      describe: () => (pictures === "never" ? undefined : this.takesPictures),
+      select: (isWanted) => this.choosePictures(isWanted),
+    }, { language, noteViewer: () => this.updateCards() });
+  }
+
+  track(steps: Step[], { session, announce, recording, memory, film }: { session?: string } & Partial<Pick<RunOptions, "announce" | "recording" | "memory" | "film">> = {}): Run {
     const { control, timeline } = this.settings;
     const limits = timeline.enabled ? control : { ...control, viewerTimeoutMs: 0 };
     const speed = this.runs.latest?.control.progress.speed;
     const previousErrors = this.runs.find(steps)?.errors ?? [];
     const evidence = timeline.enabled && timeline.pictures !== "never" ? new Evidence(this.settings.recording, () => this.takesPictures) : undefined;
-    const run: Run = this.runs.add(steps, new RunControl(steps.length, limits, { announce, speed, previousErrors, recording, evidence }), session);
+    const run: Run = this.runs.add(steps, new RunControl(steps.length, limits, { announce, speed, previousErrors, recording, evidence, memory, film }), session);
     this.updateCards();
     return run;
   }

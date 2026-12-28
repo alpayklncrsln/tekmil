@@ -2,9 +2,8 @@ import type { Controls } from "./controls.js";
 import type { Dom } from "./dom.js";
 import type { ExtractRequest, Row } from "./page-api.js";
 
-export function createExtractor({ collapse, normalize, textOf, isVisible }: Dom, { kindOf, nameOf, isDisabled }: Controls) {
+export function createExtractor({ collapse, normalize, textOf, isVisible, PRICE }: Dom, { kindOf, nameOf, isDisabled }: Controls) {
   const TEXT_COLUMN = "text";
-  const PRICE = /(?:[$€£₺]\s?\d[\d.,]*|\d[\d.,]*\s?(?:TL|TRY|USD|EUR|GBP|[$€£₺])(?![\p{L}]))/gu;
   const MIN_REPEATS = 3;
   const SPLIT_LEVELS = 3;
   const MAX_SUGGESTED = 6;

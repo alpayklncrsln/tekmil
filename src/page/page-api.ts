@@ -26,6 +26,10 @@ export type Row = Record<string, string | null>;
 
 export type ExtractRequest = { like?: string; pattern?: string; table?: number; rows?: string; columns?: Record<string, string> };
 
+export type PaymentSummary = { button: string; site: string; totals: string[]; items: string[] };
+
+export type TargetMark = { kind: string; tag: string; type: string; form: string; id?: string; name?: string; test?: string; address?: string };
+
 export type PageOptions = { nameMatching: "exact" | "contains"; viewMaxLength: number };
 
 export type PageApi = {
@@ -52,6 +56,9 @@ export type PageApi = {
   suggestRows(): string[];
   describeParts(rows: string): string;
   findRest(): string | null;
+  markOf(target: Target): TargetMark | null;
+  findByMark(mark: TargetMark): Target | null;
+  describePayment(target?: Target): PaymentSummary | null;
   hasText(text: string): boolean;
   hasElement(target: Target): boolean;
   targetAreas(targets: Target[]): PictureArea[];

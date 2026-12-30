@@ -43,6 +43,16 @@ Restart the AI tool, then ask for a job in plain words: *"Open example.com with 
 
 The live view is in Turkish by default. For English, see [Settings](https://github.com/alpayklncrsln/tekmil/wiki/Settings#english).
 
+### Hand browser steps to a cheaper model (Claude Code)
+
+The model you talk to keeps the plan; a cheaper one (Haiku) carries out the browser steps in the background and returns a short report with the path of its notes. Set it up once, then restart Claude Code and ask: *"Do this with tekmil-runner: …"*
+
+```
+node ~/.tekmil/app/node_modules/tekmil/dist/src/bin.js agent
+```
+
+If you built Tekmil from source, run `node dist/src/bin.js agent` in the project folder. The notes in `~/.tekmil/notes` hold every run with its steps and full report, without what was typed into password fields. To use another model, change `model: haiku` in `~/.claude/agents/tekmil-runner.md`; to remove it, delete that file.
+
 ### Connect your own Chrome (experimental)
 
 By default Tekmil uses a separate, empty browser. Connect your own Chrome only when a job needs your logins.
@@ -131,6 +141,16 @@ Kendin derlediysen yapay zekâ aracının MCP ayarına ekle. `<klasör>` yerine 
 ```
 
 Aracı yeniden başlat, sonra normal cümleyle iş iste: *"Tekmil ile example.com'u aç, başlığını söyle."*
+
+### Tarayıcı adımlarını ucuz modele yaptırma (Claude Code)
+
+Planı konuştuğun model yapar; daha ucuz bir model (Haiku) tarayıcı adımlarını arka planda yürütür, kısa bir rapor ve notlarının yolunu döner. Bir kez kur, Claude Code'u yeniden başlat ve iste: *"Bunu tekmil-runner ile yap: …"*
+
+```
+node ~/.tekmil/app/node_modules/tekmil/dist/src/bin.js agent
+```
+
+Ayrıntılar [kılavuzda](https://github.com/alpayklncrsln/tekmil/blob/main/docs/KILAVUZ.md).
 
 ### Kendi Chrome'una bağlama (deneme aşamasında)
 

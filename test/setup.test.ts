@@ -42,6 +42,7 @@ test("installs into the home folder and adds the server to Claude Code", async (
   assert.deepEqual(JSON.parse((await read("claude.log")).trim().split("\n").at(-1)!), ["mcp", "add", "--scope", "user", "tekmil", "--", "node", main]);
   assert.match(output, /Added to Claude Code/);
   assert.ok(output.includes(main));
+  assert.ok(output.includes(`node "${main.replace("main.js", "bin.js")}" agent`));
 });
 
 test("leaves a server that Claude Code already has as it is", async () => {

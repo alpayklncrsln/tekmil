@@ -320,6 +320,23 @@ Seçtiğin profildeki iş hem Chrome'daki sekmede hem panelde aynı anda görün
 - `login` ve `download` adımları ile `environment` içindeki dil, saat dilimi ve konum bütün profili etkileyeceği için reddedilir. Bir bağlantıya tıklayarak inen dosya tarayıcının kendi indirme klasörüne gider.
 - `network.allowedHosts` ve `browser.extraArguments` ile birlikte kullanılamaz; Tekmil başlamaz. `headless`, pencere boyutu ve tarayıcı seçimi bu durumda geçersizdir.
 
+## Tarayıcı adımlarını ucuz modele yaptırma (Claude Code)
+
+Planı konuştuğun model yapar, tarayıcı adımlarını arka planda daha ucuz bir model (Haiku) yürütür. Bir kez kur:
+
+```
+node ~/.tekmil/app/node_modules/tekmil/dist/src/bin.js agent
+```
+
+Kaynak koddan derlediysen proje klasöründe `node dist/src/bin.js agent`. Komut `~/.claude/agents/tekmil-runner.md` dosyasını ekler. Claude Code'u yeniden başlat ve işi iste: *"Bunu tekmil-runner ile yap: …"*
+
+- **Rapor:** Ana model yalnızca kısa bir rapor alır: durum (`done`, `unsure`, `stopped`), sonuç, emin olunmayanlar, kalan adımlar ve notların yolu.
+- **Notlar:** Her çalıştırmanın adımları ve tam raporu `~/.tekmil/notes` klasöründe durur. Bunları model değil Tekmil yazar. Şifre alanlarına yazılanlar notlara girmez. Ana model bu dosyayı yalnızca bir değeri denetlemek ya da işi sürdürmek için açar; Claude Code ilk okumada izin isteyebilir.
+- **Sürdürme:** Açık sayfa ana modelle ortaktır. Yarım kalan iş aynı oturum adıyla kaldığı yerden sürer, biten adımlar yeniden yapılmaz.
+- **Denetim:** Son çalıştırması bitmemiş bir iş için "bitti" diyen rapor bir kez geri çevrilir. Bu, raporun sayfadaki sonucu doğru yorumladığını kanıtlamaz.
+- **Soru:** Alt ajan sana soru soramaz. Giriş, ödeme ya da eksik bir değer gerekince durur ve ne gerektiğini bildirir.
+- **Model:** Başka model için dosyadaki `model: haiku` satırını değiştir. Kaldırmak için dosyayı sil.
+
 ## Komutlar
 
 - `npm test`: testler

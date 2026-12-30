@@ -15,6 +15,7 @@
     "dist/src",
     "dist/firefox-extension",
     "extension",
+    "agents",
     "tekmil.config.example.json",
     "README.tr.md"
   ],

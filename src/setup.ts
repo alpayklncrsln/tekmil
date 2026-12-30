@@ -48,8 +48,10 @@ export async function setUp(): Promise<void> {
   }
   const sources = join(directory, "node_modules", SERVER_NAME, "dist", "src");
   const main = join(sources, "main.js").replaceAll("\\", "/");
-  const { code, output } = await run(process.execPath, [join(sources, "bin.js"), "extension"]);
+  const bin = join(sources, "bin.js").replaceAll("\\", "/");
+  const { code, output } = await run(process.execPath, [bin, "extension"]);
   if (code) console.error(output);
   console.log(await register(main));
+  console.log(`To let Claude Code hand browser steps to a cheaper model, run: node "${bin}" agent`);
   console.log(`For another AI tool, add this to its MCP settings:\n${describeConfiguration(main)}\nRun the same command again to update.`);
 }

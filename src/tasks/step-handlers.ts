@@ -368,11 +368,13 @@ const handlers: StepHandlers = {
     else session.monitor.addNote(`Skipped the steps for ${JSON.stringify(text ?? element)}, which did not show up`);
   },
 
-  async read(session, { name, ...request }, { data }) {
+  async read(session, { name, ...request }, { data, isTrial }) {
     const { elementTimeoutMs, pollIntervalMs } = session.settings.timing;
     const { text, section, selector, maxLength } = request;
     if ((text ?? section ?? selector) === undefined) {
-      data[name] = cutText(await readStableView(session), maxLength);
+      const view = await readStableView(session);
+      data[name] = cutText(view, maxLength);
+      if (!isTrial && data[name] === view) session.lastView = view;
       return;
     }
     await awaitAnswers(session);

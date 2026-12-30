@@ -71,6 +71,7 @@ async function readPages(session: Session, pages: PageReading[], control: RunCon
     read: (tab, lane) => readPage(page, tab, lane),
     errorOf: ({ error }: PageResult) => error,
   })));
+  session.lastView = undefined;
   control.earlierErrors.push(...errors);
   results.forEach(({ data }) => Object.assign(execution.data, data));
   const failures = results.filter(({ error }) => error !== undefined);
@@ -189,13 +190,14 @@ export function runTask(
     session.sources.forget();
     if (startsFresh(steps)) await session.resetConditions();
     session.onUserInput = (changesPage) => control.noteTabInput(changesPage);
+    const earlierView = session.lastView;
     control.film?.start(session);
     const execution = await execute(session, steps, control).finally(() => control.film?.stop(session));
     session.onUserInput = undefined;
     control.finish();
     const errors = await describeErrors(session, control);
     const { data, error, interruption } = execution;
-    const page = await describePage(session, execution, continues || !startsFresh(steps), ANSWERING_KINDS.some((kind) => kind in steps.at(-1)!), PAGELESS_KINDS.some((kind) => kind in (steps[(execution.failedStep ?? 0) - 1] ?? {})), !error && endsStill(steps), includeView);
+    const page = await describePage(session, execution, continues || !startsFresh(steps) || session.lastView !== earlierView, ANSWERING_KINDS.some((kind) => kind in steps.at(-1)!), PAGELESS_KINDS.some((kind) => kind in (steps[(execution.failedStep ?? 0) - 1] ?? {})), !error && endsStill(steps), includeView);
     if (!page.view && !startsOffPage(steps)) await noteOpenWindow(session, [data, page.changes]);
     const location = await session.location();
     const attempts = describeAttempts(control, session.settings.report.maxFailedAttempts);
